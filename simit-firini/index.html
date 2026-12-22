@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Simit Fırını</title>
+<meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes for two moves, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#117a80">
+<link rel="stylesheet" href="fonts/baloo.css?v=c7ea91732a">
+<style>
+:root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#117a80;color:var(--koyu);font:600 17px/1.3 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;font-weight:800;border:0;cursor:pointer;color:inherit;min-height:48px;border-radius:16px;padding:8px 18px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ust{position:fixed;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;pointer-events:none;top:calc(env(safe-area-inset-top,0px) + 6px);padding:0 12px}
+#cen{position:fixed;top:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none}
+#ust>*{pointer-events:auto}
+[hidden]{display:none!important}
+#sip{gap:6px;padding:0 12px 0 6px;color:var(--koyu);background:var(--krem)!important;font-size:20px}#sip canvas{position:static;width:36px;height:36px}#sip.t{animation:zip .35s}
+@keyframes zip{40%{transform:scale(1.18)}}
+.sus.k{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;text-align:left;margin-bottom:8px}.sus.k .cub{margin:4px 0}.sus.k canvas{width:56px!important;height:56px!important;opacity:.75}button:disabled{opacity:.6;cursor:default}
+.sus canvas{position:static;width:110px;height:110px;display:block;margin:0 auto}
+#ust .hap{background:#0d6268;border-radius:16px;padding:0 14px;min-height:48px;display:flex;align-items:center}
+#gun{font-size:22px;font-weight:800;white-space:nowrap}
+#seri{font-size:16px;color:var(--sari);margin-left:8px}
+#gun.k{font-size:17px}
+#menuB,#geriB{flex:none;width:48px;padding:0;background:#0d6268;display:grid;place-items:center}#geriB{margin-left:auto}#geriB:disabled{opacity:1}#geriB:disabled svg{opacity:.45}#geriB.bos svg{opacity:.18}
+#menuB svg,#geriB svg{width:24px;height:24px}
+#puan{position:fixed;left:50%;transform:translateX(-50%);color:#fff;font-weight:800;font-size:20px;text-align:center;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+#ipucu{position:fixed;left:50%;transform:translate(-50%,-50%);background:var(--krem);padding:8px 18px;border-radius:18px;font-weight:800;font-size:16px;line-height:1.2;text-align:center;box-shadow:0 5px 0 #00000030;pointer-events:none;width:max-content;max-width:88vw;transition:opacity .2s;opacity:0}
+#ipucu.a{opacity:1}
+#perde{position:fixed;inset:0;background:#062f33b8;display:none;place-items:center;padding:16px;overflow:auto}
+#perde.a{display:grid}
+.kart{background:var(--krem);border-radius:28px;width:min(100%,360px);padding:24px 22px 22px;text-align:center;box-shadow:0 10px 0 #00000038;animation:gel .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gel{from{transform:scale(.7) translateY(40px);opacity:0}}
+.kart h2{margin:0 0 6px;font-size:34px;line-height:1.05;font-weight:800;color:var(--kirmizi)}
+.kart p{margin:6px 0 14px}
+.kart .d{display:grid;gap:10px}
+.ana{background:var(--kirmizi);color:#fff;box-shadow:0 5px 0 #8d1423;font-size:20px;min-height:56px}
+.ana:active{transform:translateY(4px);box-shadow:0 1px 0 #8d1423}
+.yan{background:#f3d9a4}
+.yil{display:flex;justify-content:center;gap:6px;margin:4px 0}
+.yil svg{width:68px;height:68px}.yil svg.v{animation:gel .5s backwards cubic-bezier(.2,1.8,.4,1)}
+.yil svg:nth-child(2){margin-top:-10px;animation-delay:.18s}.yil svg:nth-child(3){animation-delay:.36s}
+.cub{height:20px;border-radius:10px;background:#e8c98d;overflow:hidden;margin:4px 0 12px}.cub i{display:block;height:100%;background:#e88b1a;border-radius:10px}
+.ayar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.kural{text-align:left;padding:0;margin:8px 0 16px;list-style:none;display:grid;gap:10px}
+.kural li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.kural canvas{position:static;width:44px;height:44px}
+@media(max-width:380px){.hap:has(+#sip:not([hidden])) #seri{display:none}}
+button{transition:transform .12s}button:active{transform:scale(.95)}
+#ust .hap,#menuB,#geriB{background:linear-gradient(#17868d,#0a565c)!important;box-shadow:inset 0 1.5px 0 #ffffff40,0 3px 6px #00000050}#ust #sip{background:linear-gradient(#fffaf0,#f7dfae)!important}
+.kart{background:linear-gradient(#fffaf0,#fbe6bd);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #e8b45a,0 12px 30px #00000080}
+.ana{background:linear-gradient(#f4505f,#cf2036);box-shadow:inset 0 2px 0 #ffffff60,0 5px 0 #8d1423,0 9px 14px #00000030;text-shadow:0 1px 2px #7a0d1c}.ana:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #ffffff60,0 1px 0 #8d1423}
+.yan{background:linear-gradient(#fbe3b0,#eecb88);box-shadow:inset 0 1.5px 0 #ffffffa0,0 3px 0 #cfa35c}.d>*,.ayar>*{animation:gir .32s backwards cubic-bezier(.2,1.5,.4,1)}.d>:nth-child(2),.ayar>:nth-child(n+3){animation-delay:.05s}.d>:nth-child(3),.ayar>:nth-child(n+5){animation-delay:.1s}.ayar>:nth-child(n+7){animation-delay:.15s}
+@keyframes gir{from{transform:translateY(18px) scale(.9);opacity:0}}
+#ipucu{background:linear-gradient(#fffaf0,#fbe3b4)}#ipucu.a{animation:hop .38s cubic-bezier(.2,1.7,.4,1)}@keyframes hop{from{transform:translate(-50%,-50%) scale(.6)}}
+#puan{text-shadow:0 2px 3px #5c0712}
+.kart{position:relative}.isin{position:relative}.isin:before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:340px;height:340px;margin:-170px;border-radius:50%;background:repeating-conic-gradient(#ffd25760 0 12deg,#ffd25700 12deg 30deg);-webkit-mask:radial-gradient(#000 20%,#0000 68%);mask:radial-gradient(#000 20%,#0000 68%);animation:don 14s linear infinite}.yil{isolation:isolate}
+@keyframes don{to{transform:rotate(1turn)}}
+.yil svg{filter:drop-shadow(0 3px 2px #00000030)}.yil svg.v{animation:yildiz .7s backwards cubic-bezier(.2,1.6,.4,1)}@keyframes yildiz{from{transform:scale(2.6) rotate(-140deg);opacity:0}}
+.sus canvas{animation:hop2 1.8s ease-in-out infinite}@keyframes hop2{50%{transform:translateY(-6px) rotate(3deg)}}
+.kon{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}.kon i{position:absolute;top:-20px;width:10px;height:15px;border-radius:2px;animation:dus 3s linear infinite}
+@keyframes dus{to{transform:translate(var(--k),105vh) rotate3d(1,.6,.3,1400deg)}}
+#alt{position:fixed;left:0;bottom:0;width:0;height:env(safe-area-inset-bottom,0px)}
+#dik{position:fixed;inset:0;display:none;place-items:center;background:#117a80;color:#fff;font-size:28px;font-weight:800;z-index:9}
+@media(orientation:landscape) and (max-height:500px){#dik{display:grid}}
+button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacity:.9}
+.kart .pn{font-size:26px;font-weight:800;margin:0}
+#perde.cam{background:none}
+.ayar .yan{padding:8px 6px;font-size:16px;line-height:1.15}
+.izgara{display:grid;gap:8px;max-height:52vh;overflow-y:auto;margin:8px -8px 14px;padding:4px 8px;overscroll-behavior:contain;touch-action:pan-y}
+.gn{grid-template-columns:repeat(4,1fr)}.gn button{background:#f3d9a4;padding:4px 0;min-height:60px;font-size:20px;line-height:1.1}.gn button.simdi{background:var(--kirmizi);color:#fff}.gn button:disabled{opacity:.4}.gn span{display:flex;justify-content:center;height:16px}.gn svg{width:16px;height:16px}
+.rz{grid-template-columns:repeat(3,1fr)}.rz div{background:#f7e4ba;border-radius:16px;padding:8px 4px;font-size:14px;line-height:1.15}.rz canvas{position:static;width:46px;height:46px;display:block;margin:0 auto 4px;filter:grayscale(1);opacity:.4}.rz .var{background:#ffdf8a}.rz .var canvas{filter:none;opacity:1}.rz b{display:block}.rz small{font-size:12px}
+.pay{width:100%;border-radius:18px;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><meta name="description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Tarayıcıda oyna.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Simit Fırını">
+</head><body>
+<canvas id="c" aria-label="Simit Fırını"></canvas>
+<div id="cen"></div>
+<div id="ust"><div class="hap"><span id="gun"></span><span id="seri"></span></div><div class="hap" id="sip" hidden><canvas id="sipC" width="96" height="96"></canvas><b id="sipN"></b></div><button id="geriB" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3 9l5 5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+<div id="puan"></div><div id="alt"></div><div id="dik"></div>
+<div id="ipucu" role="status"></div>
+<div id="perde" role="dialog" aria-modal="true"></div>
+<script src="motor.js?v=c7ea91732a"></script>
+<script src="cizim.js?v=c7ea91732a"></script>
+<script src="oyun.js?v=c7ea91732a"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body></html>

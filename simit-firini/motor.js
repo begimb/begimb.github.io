@@ -1,0 +1,136 @@
+// Simit Fırını oyun motoru: ekrandan bağımsız kurallar. Hem sayfa hem testler aynı dosyayı kullanır.
+// Tepsi 8x8. Dolan sıra PISME hamle pişer, sonra s.alma hamle boyunca alınabilir; alınmazsa yanar ve KOMUR kadar kömür bırakır.
+// Yan yana ya da kesişen dolu sıralar birlikte alınır: puan = hücre x 10 x sıra sayısı x ateş.
+// Ateş: son alıştan en çok ATES hamle sonra yeniden alırsan büyür (en çok 5), her kademe +%10 puan.
+// Altın simit (7. gün): alınırsa +100, yanarsa gider. Sipariş (3. gün): istenen üründen yeterince alınca bonus. Boş tepsi: +500.
+(function (root) {
+  const N = 8, PISME = 2, ALMA = 3, ATES = 4, ALTIN = 8, KOMUR = 9;
+  // [hücreler, ağırlık, ürün rengi]
+  const SEKIL = [
+    [[[0, 0]], 2, 1], [[[0, 0], [0, 1]], 4, 2], [[[0, 0], [1, 0]], 4, 2],
+    [[[0, 0], [0, 1], [0, 2]], 6, 3], [[[0, 0], [1, 0], [2, 0]], 6, 3],
+    [[[0, 0], [0, 1], [0, 2], [0, 3]], 5, 4], [[[0, 0], [1, 0], [2, 0], [3, 0]], 5, 4],
+    [[[0, 0], [0, 1], [0, 2], [0, 3], [0, 4]], 2, 5], [[[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]], 2, 5],
+    [[[0, 0], [0, 1], [1, 0], [1, 1]], 6, 1], [[[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2]], 3, 5], [[[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]], 3, 5],
+    [[[0, 0], [1, 0], [1, 1]], 4, 2], [[[0, 0], [0, 1], [1, 0]], 4, 2], [[[0, 0], [0, 1], [1, 1]], 4, 2], [[[0, 1], [1, 0], [1, 1]], 4, 2],
+    [[[0, 0], [1, 0], [2, 0], [2, 1]], 3, 3], [[[0, 1], [1, 1], [2, 0], [2, 1]], 3, 3], [[[0, 0], [0, 1], [0, 2], [1, 0]], 3, 3], [[[0, 0], [1, 0], [1, 1], [1, 2]], 3, 3],
+    [[[0, 0], [0, 1], [0, 2], [1, 1]], 3, 4], [[[0, 1], [1, 0], [1, 1], [1, 2]], 3, 4], [[[0, 1], [0, 2], [1, 0], [1, 1]], 2, 1], [[[0, 0], [0, 1], [1, 1], [1, 2]], 2, 1]
+  ];
+  const rast = s => { s.tohum = (s.tohum + 0x6D2B79F5) | 0; let t = Math.imul(s.tohum ^ s.tohum >>> 15, 1 | s.tohum); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const huc = id => Array.from({ length: N }, (_, i) => id < N ? id * N + i : i * N + id - N); // 0-7 satır, 8-15 sütun
+  const komsu = (a, b) => (a < N) !== (b < N) || Math.abs(a - b) === 1;
+
+  function sigar(s, p, r, c) { return SEKIL[p][0].every(([y, x]) => { const Y = r + y, X = c + x; return Y >= 0 && X >= 0 && Y < N && X < N && !s.t[Y * N + X]; }); }
+  function yerler(s, p) { const o = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (sigar(s, p, r, c)) o.push([r, c]); return o; }
+  function sec(s, liste) { let top = 0; for (const i of liste) top += SEKIL[i][1]; let k = rast(s) * top; for (const i of liste) if ((k -= SEKIL[i][1]) < 0) return i; return liste[0]; }
+  // Parça bir sırayı tamamlıyor mu?
+  function tamamlar(s, p) {
+    return yerler(s, p).some(([r, c]) => { const e = new Set(SEKIL[p][0].map(([y, x]) => (r + y) * N + c + x)); for (let id = 0; id < 2 * N; id++) if (!(id in s.pis) && huc(id).every(i => s.t[i] || e.has(i))) return true; return false; });
+  }
+  // Üç parça bir sırayla tepsiye sığıyor mu? Yolda bir sıra dolarsa o da olur: pişen sıra yer açacak.
+  function sirayla(s, el) {
+    let butce = 600;
+    const dene = (t, kalanlar) => kalanlar.some((p, k) => {
+      const dolular = [...Array(2 * N).keys()].filter(id => huc(id).every(i => t[i])).length;
+      return yerler({ t }, p).some(([r, c]) => {
+        if (kalanlar.length === 1) return true; if (--butce < 0) return false;
+        const y = t.slice(); SEKIL[p][0].forEach(([a, b]) => y[(r + a) * N + c + b] = 1);
+        return [...Array(2 * N).keys()].filter(id => huc(id).every(i => y[i])).length > dolular || dene(y, kalanlar.filter((_, i) => i !== k));
+      });
+    });
+    return dene(s.t, el);
+  }
+  // Akıllı hamur: uzun süre boş geçmesin diye bir parça çoğu zaman bir sırayı tamamlar; tepsi dolunca küçük parçalar artar.
+  function dagit(s) {
+    const hepsi = SEKIL.map((_, i) => i), dolu = s.t.filter(Boolean).length / (N * N), kucuk = hepsi.filter(i => SEKIL[i][0].length <= 3);
+    for (let d = 0; d < 6; d++) { // üçü birden sığmayan el haksızlık: yeniden çekilir
+      s.el = [0, 1, 2].map(() => sec(s, dolu > .6 && rast(s) < .4 ? kucuk : hepsi));
+      if (rast(s) < s.yardim) { const u = hepsi.filter(p => tamamlar(s, p)); if (u.length) s.el[Math.floor(rast(s) * 3)] = sec(s, u); }
+      if (sirayla(s, s.el)) break;
+    }
+    s.alt = s.altin && ++s.altSay % 4 === 0 ? Math.floor(rast(s) * 3) : null;
+    if (!s.el.some(p => yerler(s, p).length)) { const u = hepsi.filter(p => yerler(s, p).length); if (u.length) s.el[Math.floor(rast(s) * 3)] = sec(s, u); }
+  }
+
+  // Gün ayarı: her 5. gün yoğun, ertesi gün rahat. gun=0 sonsuz mod.
+  function gunAyar(g) {
+    if (!g) return { hedef: Infinity, komur: 0, zor: false, alma: ALMA, siparis: true, altin: true, yardim: .4 };
+    if (g < 0) return { hedef: 2500, komur: 6, zor: false, alma: ALMA, siparis: true, altin: true, yardim: .6 }; // günün tepsisi
+    const zor = g % 5 === 0, nefes = g > 5 && g % 5 === 1;
+    let h = 400 + 200 * Math.min(g - 1, 12) + 60 * Math.max(0, Math.min(g, 30) - 13); // 30. günden sonra hedef sabit
+    if (g > 4) h *= 1.25; if (zor) h *= 1.35; if (nefes) h *= .7;
+    return { hedef: Math.round(h / 50) * 50, komur: g < 3 ? 0 : Math.min(8, Math.floor(g / 2) + (zor ? 2 : 0) - (nefes ? 2 : 0)), zor, alma: g < 6 ? ALMA : 2, siparis: g >= 3, altin: g >= 7, yardim: g < 4 ? .8 : zor ? .45 : .6 };
+  }
+  function yeni(gun, tohum) {
+    const a = gunAyar(gun), s = { t: Array(N * N).fill(0), pis: {}, el: [], tohum: tohum | 0, puan: 0, hamle: 0, gun, hedef: a.hedef, zor: a.zor, zincir: 0, sira: 0, yanan: 0, usta: 1, geri: 1, v: 2, alma: a.alma, yardim: a.yardim, altin: a.altin, altSay: 0, alt: null, ates: 0, sonAl: -99, sip: null, sipBit: 0 };
+    if (a.siparis) siparis(s);
+    for (let k = 0; k < a.komur;) { const i = Math.floor(rast(s) * N * N); if (!s.t[i]) { s.t[i] = KOMUR; k++; } }
+    if (gun === 1) { // öğretici: ilk parça tam boşluğa oturur
+      [0, 1, 2, 6, 7].forEach((c, i) => s.t[4 * N + c] = [3, 3, 3, 2, 2][i]);
+      [0, 1, 5, 6, 7].forEach((c, i) => s.t[5 * N + c] = [2, 2, 3, 3, 3][i]);
+      s.el = [3, 3, 9];
+    } else dagit(s);
+    return s;
+  }
+  function siparis(s) { const n = Math.min(14, 6 + 2 * s.sipBit); s.sip = { r: 1 + Math.floor(rast(s) * 5), n, kalan: n }; }
+  const durum = t => t < PISME ? 'pisiyor' : 'hazir';
+  const kalan = (s, id) => s.pis[id] < PISME ? PISME - s.pis[id] : PISME + s.alma - s.pis[id];
+
+  function ilerlet(s, olay) {
+    for (const id of Object.keys(s.pis)) if (!(id in s.pis)) continue; // bu turda yanan sırayla birlikte bozuldu
+    else if (++s.pis[id] >= PISME + s.alma) {
+      const h = huc(+id), kom = [1, 4, 6]; delete s.pis[id]; s.yanan++;
+      h.forEach((i, k) => s.t[i] = kom.includes(k) ? KOMUR : 0);
+      olay.push({ tur: 'yandi', id: +id, h });
+      for (const d of Object.keys(s.pis)) if (huc(+d).some(i => !s.t[i])) delete s.pis[d];
+    } else if (s.pis[id] === PISME) olay.push({ tur: 'hazir', id: +id });
+  }
+  function doluBul(s, olay) { for (let id = 0; id < 2 * N; id++) if (!(id in s.pis) && huc(id).every(i => s.t[i])) { s.pis[id] = 0; olay.push({ tur: 'doldu', id }); } }
+  // Hiçbir parça sığmıyor ama fırında sıra varsa beklenir: pişen sıra kendiliğinden hazır olur, oyuncu haksız yere kaybetmez.
+  function bekle(s, olay) {
+    while (!s.el.some(p => p != null && yerler(s, p).length) && Object.keys(s.pis).length && !Object.values(s.pis).some(t => t >= PISME)) { olay.push({ tur: 'bekle' }); ilerlet(s, olay); }
+  }
+  function koy(s, k, r, c) {
+    const p = s.el[k]; if (p == null || !sigar(s, p, r, c)) return null;
+    const olay = [], [h, , renk] = SEKIL[p];
+    h.forEach(([y, x]) => s.t[(r + y) * N + c + x] = renk);
+    if (s.alt === k) { s.t[(r + h[0][0]) * N + c + h[0][1]] = ALTIN; s.alt = null; }
+    s.el[k] = null; s.hamle++; s.puan += h.length;
+    ilerlet(s, olay); doluBul(s, olay);
+    if (s.el.every(x => x == null)) { dagit(s); olay.push({ tur: 'dagit' }); }
+    bekle(s, olay);
+    return olay;
+  }
+  function grup(s, id) {
+    const g = new Set([id]), q = [id], hep = Object.keys(s.pis).map(Number);
+    while (q.length) { const a = q.pop(); for (const b of hep) if (!g.has(b) && komsu(a, b)) { g.add(b); q.push(b); } }
+    return [...g];
+  }
+  function al(s, id) {
+    if (!(id in s.pis) || s.pis[id] < PISME) return null;
+    const g = grup(s, id), h = [...new Set(g.flatMap(huc))], altin = h.filter(i => s.t[i] === ALTIN).length;
+    s.ates = s.hamle - s.sonAl <= ATES ? Math.min(5, s.ates + 1) : 1; s.sonAl = s.hamle;
+    const puan = Math.round(h.length * g.length * (9 + s.ates)) + altin * 100;
+    g.forEach(i => delete s.pis[i]);
+    const renk = h.map(i => s.t[i]); h.forEach(i => s.t[i] = 0);
+    s.puan += puan; s.sira += g.length; s.zincir = Math.max(s.zincir, g.length);
+    const olay = [{ tur: 'alindi', g, h, renk, puan, altin, kat: g.length, ates: s.ates }];
+    if (s.sip && (s.sip.kalan -= renk.filter(r => r === s.sip.r || r === ALTIN).length) <= 0) { const odul = 100 + 25 * s.sip.n; s.puan += odul; s.sipBit++; olay.push({ tur: 'siparis', puan: odul, r: s.sip.r }); siparis(s); }
+    if (s.t.every(v => !v)) { s.puan += 500; olay.push({ tur: 'temiz', puan: 500 }); }
+    bekle(s, olay);
+    return olay;
+  }
+  const bitti = s => s.puan >= s.hedef ? 'kazandi' : !Object.keys(s.pis).length && !s.el.some(p => p != null && yerler(s, p).length) ? 'kaybetti' : null;
+  // 1 yıldız: gün bitti. +1: hiç yakmadın. +1: büyük zincir (ilk günler 3, sonra 4 sıra birden).
+  const zincirHedef = g => g > 0 && g < 4 ? 3 : 4, yildiz = s => 1 + !s.yanan + (s.zincir >= zincirHedef(s.gun));
+  // Günde bir kez: kömürler ve en dolu 3 satır temizlenir, yeni parçalar gelir.
+  function usta(s) {
+    if (!s.usta) return null; s.usta = 0;
+    const dolu = [...Array(N).keys()].sort((a, b) => huc(b).filter(i => s.t[i]).length - huc(a).filter(i => s.t[i]).length).slice(0, 3);
+    const h = [...new Set([...dolu.flatMap(huc), ...s.t.keys()].filter((i, k) => s.t[i] && (k < 3 * N || s.t[i] === KOMUR)))];
+    h.forEach(i => s.t[i] = 0); s.pis = {}; dagit(s);
+    return h;
+  }
+  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan };
+  if (typeof module !== 'undefined') module.exports = api; else root.Motor = api;
+})(this);

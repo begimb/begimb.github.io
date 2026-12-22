@@ -1,0 +1,12 @@
+// Simit Fırını service worker: oyunu internetsiz de açar. SURUM ve DOSYALAR scripts/web.mjs tarafından doldurulur.
+// Aynı adreste (begimb.github.io) başka oyunlar da var: yalnız "simit-" ile başlayan önbelleklere dokunulur.
+const SURUM = 'simit-c7ea91732a', DOSYALAR = ["./","./cizim.js?v=c7ea91732a","./fonts/baloo-2-latin-600-normal.woff2","./fonts/baloo-2-latin-800-normal.woff2","./fonts/baloo-2-latin-ext-600-normal.woff2","./fonts/baloo-2-latin-ext-800-normal.woff2","./fonts/baloo.css?v=c7ea91732a","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-192.png","./icons/maskable-512.png","./index.html","./indir.html","./manifest.webmanifest","./motor.js?v=c7ea91732a","./oyun.js?v=c7ea91732a"];
+self.addEventListener('install', e => e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('simit-') && k !== SURUM).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const q = e.request;
+  if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return;
+  // Sayfa: önce ağ (güncel sürüm), internet yoksa önbellek. Diğer dosyalar sürüm numaralı adresle geldiği için önce önbellek.
+  if (q.mode === 'navigate') e.respondWith(fetch(q).catch(async () => (await caches.match(q, { ignoreSearch: true })) || caches.match('./index.html')));
+  else e.respondWith(caches.match(q).then(v => v || fetch(q)));
+});
