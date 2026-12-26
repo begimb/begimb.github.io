@@ -107,16 +107,26 @@
     for (let r = 0; r * 17 < oh; r++) for (let i = -1; i * 42 < ow + 42; i++) { const X = ox + i * 42 + (r % 2 ? 21 : 0), Y = oy + r * 17 + 1, f = kar(['#b9502f', '#a8432a', '#c8623b', '#9a3b25'][Math.floor(rnd() * 4)], '#000000', rnd() * .1); rr(c, X, Y, 39.5, 14.5, 3.5); dos(c, dik(c, Y, Y + 14, f, kar('#8a3520', '#5c2012', rnd() * .4))); c.fillStyle = '#ffd2b038'; c.fillRect(X + 3, Y + 1, 33, 1.6); }
     c.fillStyle = dik(c, oy, oy + oh, '#ffe0b030', '#ffffff00', '#00000040'); c.fillRect(ox, oy, ow, oh); c.restore();
     rr(c, bx - 9, by - 9, B + 18, B + 18, 18); dos(c, dik(c, by, by + B, '#6b5a52', '#2e2320', '#4d3f39')); rr(c, bx - 9, by - 9, B + 18, B + 18, 18); c.strokeStyle = '#ffffff30'; c.lineWidth = 1.2; c.stroke();
-    rr(c, bx - 5, by - 5, B + 10, B + 10, 14); dos(c, '#150a08'); c.save(); c.clip(); c.fillStyle = isik(c, bx + B / 2, by + B, B * .95, '#ff7a1e66', '#c2410c2a', '#00000000'); c.fillRect(bx - 6, by - 6, B + 12, B + 12); c.restore();
-    for (let r = 0; r < N; r++) for (let i = 0; i < N; i++) { const X = bx + i * hc + 1.5, Y = by + r * hc + 1.5, u = hc - 3, f = (r + i) % 2 ? ['#331a14cc', '#53302599'] : ['#2b1510cc', '#45261d99']; rr(c, X, Y, u, u, hc * .2); dos(c, dik(c, Y, Y + u, ...f)); c.save(); c.clip(); c.fillStyle = dik(c, Y, Y + 7, '#00000070', '#00000000'); c.fillRect(X, Y, u, 7); c.fillStyle = '#ffb98022'; c.fillRect(X, Y + u - 1.5, u, 1.5); c.restore(); }
+    rr(c, bx - 5, by - 5, B + 10, B + 10, 14); dos(c, '#150a08'); c.save(); c.clip(); c.fillStyle = isik(c, bx + B / 2, by + B, B * .95, '#ff8a24b0', '#e0500f5c', '#8a240a1c', '#00000000'); c.fillRect(bx - 6, by - 6, B + 12, B + 12); c.restore();
+    for (let r = 0; r < N; r++) for (let i = 0; i < N; i++) { const X = bx + i * hc + 1.5, Y = by + r * hc + 1.5, u = hc - 3, f = (r + i) % 2 ? ['#331a14cc', '#5a332680'] : ['#2b1510cc', '#4c291e80']; rr(c, X, Y, u, u, hc * .2); dos(c, dik(c, Y, Y + u, ...f)); c.save(); c.clip(); c.fillStyle = dik(c, Y, Y + 7, '#00000070', '#00000000'); c.fillRect(X, Y, u, 7); c.fillStyle = '#ffb98022'; c.fillRect(X, Y + u - 1.5, u, 1.5); c.restore(); }
+    // ışık fırından gelir: tezgâha sıcak yansıma düşer, köşeler loş kalır
+    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = isik(c, W / 2, by + B + 18, G * .6, '#ff9a3a40', '#ff7a2010', '#ff7a2000'); c.fillRect(0, by + B + 16, W, G * .6); c.restore();
+    { const g = c.createRadialGradient(W / 2, H * .5, Math.min(W, H) * .42, W / 2, H * .5, Math.hypot(W, H) * .62); g.addColorStop(0, '#1a060000'); g.addColorStop(1, '#1a060075'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
     // hamur tahtaları
-    const tw = G / 3 - 10, th = Math.min(hc * 3.3, (y.alt - by - B) * .8); for (let i = 0; i < 3; i++) { const X = sbx + G * (i + .5) / 3 - tw / 2, Y = elY + 8 - th / 2; c.save(); c.shadowColor = '#3a180080'; c.shadowBlur = 9; c.shadowOffsetY = 5; rr(c, X, Y, tw, th, 18); dos(c, '#a5682f'); c.restore(); rr(c, X, Y, tw, th - 4, 18); dos(c, dik(c, Y, Y + th, '#f2cd98', '#e0ae72', '#d09a5c')); rr(c, X + 3, Y + 3, tw - 6, th - 10, 15); c.strokeStyle = '#fff1d070'; c.lineWidth = 1.5; c.stroke(); c.save(); rr(c, X, Y, tw, th - 4, 18); c.clip(); for (let q = 0; q < 6; q++) { c.strokeStyle = '#a8703a2e'; c.lineWidth = 1.5; const V = Y + th * (q + .5) / 6; c.beginPath(); c.moveTo(X, V); c.bezierCurveTo(X + tw * .3, V + 5, X + tw * .7, V - 5, X + tw, V + 2); c.stroke(); } c.restore(); }
+    const tw = G / 3 - 10, th = Math.min(hc * 3.3, (y.alt - by - B) * .8, 2 * (y.alt - 8 - (elY + 8))); for (let i = 0; i < 3; i++) { const X = sbx + G * (i + .5) / 3 - tw / 2, Y = elY + 8 - th / 2; c.save(); c.shadowColor = '#3a180080'; c.shadowBlur = 9; c.shadowOffsetY = 5; rr(c, X, Y, tw, th, 18); dos(c, '#a5682f'); c.restore(); rr(c, X, Y, tw, th - 4, 18); dos(c, dik(c, Y, Y + th, '#f2cd98', '#e0ae72', '#d09a5c')); rr(c, X + 3, Y + 3, tw - 6, th - 10, 15); c.strokeStyle = '#fff1d070'; c.lineWidth = 1.5; c.stroke(); c.save(); rr(c, X, Y, tw, th - 4, 18); c.clip(); for (let q = 0; q < 6; q++) { c.strokeStyle = '#a8703a2e'; c.lineWidth = 1.5; const V = Y + th * (q + .5) / 6; c.beginPath(); c.moveTo(X, V); c.bezierCurveTo(X + tw * .3, V + 5, X + tw * .7, V - 5, X + tw, V + 2); c.stroke(); } c.restore(); }
     return arka;
   }
   // Arabanın gövdesi: camın arkası (0) ve önü (1) ayrı tuvallerde; simitler arasına çizilir
   function araba(w, h, dpr, altin) {
     const P = 20, R = altin ? ['#ffe08a', '#eaa51e', '#9a5f08'] : ['#f4505f', '#d3263a', '#8a0f20'], S = altin ? '#fff6dc' : '#ffd257', tn = h * .24, ch = h * .4, cy = tn, yap = f => { const t = tuval((w + 2 * P) * dpr, (h + P) * dpr), c = t.getContext('2d'); c.scale(dpr, dpr); c.translate(P, 4); f(c); return t; };
-    const arka = yap(c => { rr(c, 8, cy - 4, w - 16, ch + 8, 6); dos(c, '#0b3d42'); rr(c, 14, cy, w - 28, ch, 4); dos(c, dik(c, cy, cy + ch, '#fff3cf', '#ffe2a6', '#f3c983')); c.fillStyle = isik(c, w / 2, cy, w * .5, '#ffffffc0', '#ffffff00'); c.fillRect(14, cy, w - 28, ch); c.fillStyle = '#b9762f'; c.fillRect(14, cy + ch - 3, w - 28, 3); });
+    const arka = yap(c => { rr(c, 8, cy - 4, w - 16, ch + 8, 6); dos(c, '#0b3d42'); rr(c, 14, cy, w - 28, ch, 4); dos(c, dik(c, cy, cy + ch, '#fff3cf', '#ffe2a6', '#f3c983')); c.fillStyle = isik(c, w / 2, cy, w * .5, '#ffffffc0', '#ffffff00'); c.fillRect(14, cy, w - 28, ch); 
+      // camlı bölmenin içi: arka çıtalar, sıcak ampuller, dantel örtülü raf
+      c.save(); rr(c, 14, cy, w - 28, ch, 4); c.clip();
+      const iw = w - 28, m = Math.max(6, Math.round(iw / 26)); for (let i = 1; i < m; i++) { c.fillStyle = '#d9a25a38'; c.fillRect(14 + i * iw / m, cy, 1.4, ch); c.fillStyle = '#ffffff50'; c.fillRect(15.4 + i * iw / m, cy, 1, ch); }
+      for (let i = 0; i < 5; i++) { const X = 14 + iw * (i + .5) / 5, Y = cy + ch * .26, r = ch * .07; c.fillStyle = isik(c, X, Y, ch * .5, '#fff6c0d0', '#ffdf8a50', '#ffdf8a00'); c.fillRect(X - ch * .5, cy, ch, ch); c.fillStyle = '#7a4a20'; c.fillRect(X - 1, cy, 2, Y - cy - r); rr(c, X - r * .55, Y - r * 1.5, r * 1.1, r * .8, 1.5); dos(c, '#8a5a2c'); daire(c, X, Y, r, '#ffc93c'); daire(c, X - r * .25, Y - r * .25, r * .55, '#fffbe0'); }
+      const ry = cy + ch * .84; c.fillStyle = dik(c, ry - ch * .2, ry, '#8a4a1000', '#8a4a1040'); c.fillRect(14, ry - ch * .2, iw, ch * .2);
+      c.fillStyle = dik(c, ry, cy + ch, '#d08a42', '#9a5a22'); c.fillRect(14, ry, iw, ch); const d = ch * .17, dn = Math.ceil(iw / d); for (let i = 0; i <= dn; i++) { const X = 14 + i * iw / dn; daire(c, X, ry + 1, d * .5, '#fffaf0'); daire(c, X, ry + d * .18, d * .13, '#e9b96a'); } c.fillStyle = '#fffaf0'; c.fillRect(14, ry - 1.5, iw, 3.5);
+      c.restore(); });
     const on = yap(c => {
       c.save(); rr(c, 14, cy, w - 28, ch, 4); c.clip(); c.fillStyle = '#ffffff4a'; for (const [q, e] of [[.1, 26], [.21, 9], [.74, 18]]) { const X = w * q; c.beginPath(); c.moveTo(X + ch * .5, cy); c.lineTo(X + ch * .5 + e, cy); c.lineTo(X + e, cy + ch); c.lineTo(X, cy + ch); c.fill(); } c.restore();
       for (const X of [2, w - 10]) { rr(c, X, cy - 4, 8, ch + 10, 3); const g = c.createLinearGradient(X, 0, X + 8, 0); [R[2], R[0], R[1]].forEach((q, i) => g.addColorStop(i / 2, q)); dos(c, g); }
@@ -128,5 +138,14 @@
     return { arka, on, P };
   }
   function teker(r, dpr) { const c = tuval(r * 2 * dpr, r * 2 * dpr), g = c.getContext('2d'); g.scale(dpr, dpr); g.translate(r, r); daire(g, 0, 0, r, '#2a120d'); daire(g, 0, 0, r * .78, '#d99a1e'); daire(g, 0, 0, r * .62, '#5a2a1c'); g.strokeStyle = '#ffd257'; g.lineWidth = r * .16; for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 4); g.beginPath(); g.moveTo(-r * .68, 0); g.lineTo(r * .68, 0); g.stroke(); } daire(g, 0, 0, r * .24, '#fff0b8'); return c; }
-  root.Cizim = { tuval, rr, dos, daire, oval, dik, isik, urun, kare, altinKare, yildizcik, leke, sahne, araba, teker };
+  // Öğretici eli: işaret parmağı ucu (0, 0) noktasında
+  function el(c, b) {
+    c.save(); c.scale(b / 60, b / 60); c.rotate(-.32); c.lineJoin = c.lineCap = 'round';
+    const yol = () => { c.beginPath(); c.moveTo(-6.5, 5); c.bezierCurveTo(-6.5, -2.5, 6.5, -2.5, 6.5, 5); c.lineTo(6.5, 22); c.bezierCurveTo(8, 18.5, 16, 19, 16.5, 24); c.bezierCurveTo(18.5, 21, 25.5, 22, 25.5, 27); c.bezierCurveTo(28, 25, 34, 26.5, 33.5, 32); c.lineTo(32.5, 44); c.bezierCurveTo(31.5, 54, 26, 58, 17, 58); c.lineTo(9, 58); c.bezierCurveTo(1, 58, -4, 54, -8, 47); c.lineTo(-17, 35); c.bezierCurveTo(-20, 30, -13.5, 26, -10, 30); c.lineTo(-6.5, 34); c.closePath(); };
+    c.save(); c.shadowColor = '#00000080'; c.shadowBlur = 10; c.shadowOffsetY = 5; yol(); dos(c, '#fff'); c.restore();
+    yol(); const g = c.createLinearGradient(-10, 0, 30, 55); g.addColorStop(0, '#ffffff'); g.addColorStop(.6, '#fff1df'); g.addColorStop(1, '#f0cba6'); dos(c, g); c.strokeStyle = '#4a1d16'; c.lineWidth = 2.6; c.stroke();
+    c.lineWidth = 1.8; c.strokeStyle = '#c08a66'; for (const [X, Y] of [[6.5, 23], [16.5, 25], [25.5, 28]]) { c.beginPath(); c.moveTo(X, Y); c.lineTo(X, Y + 9); c.stroke(); }
+    c.save(); c.translate(11, 62); c.rotate(.05); rr(c, -17, -4, 34, 11, 4); dos(c, dik(c, -4, 7, '#f4505f', '#cf2036')); c.strokeStyle = '#4a1d16'; c.lineWidth = 2.4; c.stroke(); c.restore(); c.restore();
+  }
+  root.Cizim = { el, tuval, rr, dos, daire, oval, dik, isik, urun, kare, altinKare, yildizcik, leke, sahne, araba, teker };
 })(window);
