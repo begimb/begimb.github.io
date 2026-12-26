@@ -1,0 +1,11 @@
+# Püskül
+
+> Atlas Stüdyo'nun kilim dokuma bulmacası (Türkçe ve İngilizce). Makaraya dokun, ip kendi rengini dokusun, Anadolu kilim motifi ortaya çıksın. 48 kilim. Tarayıcıda oynanır, bir kez açınca internetsiz de çalışır. Üyelik yok, tarayıcıda reklam yok.
+
+## Sayfalar
+
+- [Oyun](https://begimb.github.io/puskul/): tarayıcıda oyna (Türkçe ve İngilizce, dili oyun seçer)
+- [Tanıtım (Türkçe)](https://begimb.github.io/puskul/indir.html): oyunda neler var, telefona kurma
+- [About the game (English)](https://begimb.github.io/puskul/download.html): what's in the game, putting it on your phone
+- [Gizlilik / Privacy](https://begimb.github.io/puskul/gizlilik.html)
+- [Destek / Support](https://begimb.github.io/puskul/destek.html)
