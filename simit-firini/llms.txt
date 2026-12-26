@@ -1,0 +1,11 @@
+# Simit Fırını
+
+> Atlas Stüdyo'nun blok bulmaca oyunu (Türkçe ve İngilizce). Hamurları 8x8 tepsiye diz; dolan satır ya da sütun 2 hamlede pişer, yanmadan almak gerekir. Tarayıcıda oynanır, bir kez açınca internetsiz de çalışır. Üyelik, reklam ve izleme yok.
+
+## Sayfalar
+
+- [Oyun](https://begimb.github.io/simit-firini/): tarayıcıda oyna (Türkçe ve İngilizce, dili oyun seçer)
+- [Tanıtım (Türkçe)](https://begimb.github.io/simit-firini/indir.html): oyunda neler var, nasıl oynanır, ana ekrana ekleme
+- [About the game (English)](https://begimb.github.io/simit-firini/download.html): what's in the game, how to play, adding it to the home screen
+- [Gizlilik politikası](https://begimb.github.io/simit-firini/gizlilik.html) / [Privacy policy](https://begimb.github.io/simit-firini/privacy.html)
+- [Destek](https://begimb.github.io/simit-firini/destek.html) / [Support](https://begimb.github.io/simit-firini/support.html)

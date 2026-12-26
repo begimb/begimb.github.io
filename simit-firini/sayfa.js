@@ -1,19 +1,10 @@
-// Simit Fırını web sayfaları: dil seçimi ve destek formu. Hiçbir şey saklamaz.
-// Dil sırası: adres (#en, #tr), oyunun kaydındaki dil, tarayıcının dili.
+// Simit Fırını web sayfaları: eski dil bağlantıları ve destek formu. Hiçbir şey saklamaz.
+// Her dilin kendi adresi var (scripts/web.mjs üretir); dil düğmesi öbür dilin sayfasına gider.
 (() => {
-  const kok = document.documentElement, DIL = ['tr', 'en'];
-  const oyunDili = () => { try { return JSON.parse(localStorage.getItem('simit1')).dil; } catch (e) {} };
-  const adres = () => DIL.find(d => d === location.hash.slice(1));
-  // data-en="…" metni, data-en-href / -src / -alt / -content / -placeholder / -lang ise o özelliği İngilizceye çevirir; Türkçesi ilk hâlidir
-  const cevrilen = [...document.querySelectorAll('*')].flatMap(e => [...e.attributes].filter(a => a.name === 'data-en' || a.name.startsWith('data-en-')).map(a => {
-    const oz = a.name.slice(8); return { e, oz, tr: oz ? e.getAttribute(oz) : e.textContent, en: a.value };
-  }));
-  function uygula(d) {
-    if (!DIL.includes(d)) d = 'tr'; kok.lang = d;
-    for (const { e, oz, tr, en } of cevrilen) { const v = d === 'en' ? en : tr; if (oz) e.setAttribute(oz, v); else e.textContent = v; }
-  }
-  uygula(adres() || oyunDili() || (/^tr/i.test(navigator.language || 'tr') ? 'tr' : 'en'));
-  addEventListener('hashchange', () => { const d = adres(); if (d) { uygula(d); scrollTo(0, 0); } });
+  const kok = document.documentElement;
+  // Eski bağlantılar (oyun menüsü: gizlilik.html#en) öbür dilin sayfasına çevrilir
+  const eski = () => { const d = location.hash.slice(1); if ((d === 'tr' || d === 'en') && d !== kok.lang) location.replace(document.querySelector('.dil').href); };
+  eski(); addEventListener('hashchange', eski);
 
   // Destek formu: Atlas Stüdyo'nun ortak destek ucuna yazar (okuma ucu yok). `web` gizli tuzak alandır.
   const f = document.querySelector('form[data-uc]'); if (!f) return;
@@ -21,8 +12,6 @@
   let surer = false, durum = '';
   const y = k => f.dataset[k + (kok.lang === 'en' ? 'En' : '')];
   const yaz = k => { durum = k; d.textContent = k ? y(k) : ''; };
-  // Dil değişince görünen durum mesajı da çevrilir
-  addEventListener('hashchange', () => yaz(durum));
   f.addEventListener('submit', async e => {
     e.preventDefault(); if (surer) return;
     // Yalnız boşluktan oluşan mesaj gönderilmez

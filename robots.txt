@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://begimb.github.io/dolmus-dolsun/sitemap.xml
+Sitemap: https://begimb.github.io/simit-firini/sitemap.xml
