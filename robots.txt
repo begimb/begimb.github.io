@@ -3,3 +3,4 @@ Allow: /
 
 Sitemap: https://begimb.github.io/dolmus-dolsun/sitemap.xml
 Sitemap: https://begimb.github.io/simit-firini/sitemap.xml
+Sitemap: https://begimb.github.io/puskul/sitemap.xml
