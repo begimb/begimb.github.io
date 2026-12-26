@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes for two moves, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#117a80">
-<link rel="stylesheet" href="fonts/baloo.css?v=c7ea91732a">
+<link rel="stylesheet" href="fonts/baloo.css?v=30e7345896">
 <style>
 :root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .yil{display:flex;justify-content:center;gap:6px;margin:4px 0}
 .yil svg{width:68px;height:68px}.yil svg.v{animation:gel .5s backwards cubic-bezier(.2,1.8,.4,1)}
 .yil svg:nth-child(2){margin-top:-10px;animation-delay:.18s}.yil svg:nth-child(3){animation-delay:.36s}
-.cub{height:20px;border-radius:10px;background:#e8c98d;overflow:hidden;margin:4px 0 12px}.cub i{display:block;height:100%;background:#e88b1a;border-radius:10px}
+.cub{height:20px;border-radius:10px;background:#dfbd7e;box-shadow:inset 0 2px 3px #6b3a1050;overflow:hidden;margin:4px 0 12px}.cub i{display:block;height:100%;background:linear-gradient(#ffc258,#e8811a);box-shadow:inset 0 2px 0 #ffffff70;border-radius:10px}
 .ayar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .kural{text-align:left;padding:0;margin:8px 0 16px;list-style:none;display:grid;gap:10px}
 .kural li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.kural canvas{position:static;width:44px;height:44px}
@@ -52,6 +52,7 @@ button{transition:transform .12s}button:active{transform:scale(.95)}
 .kart{background:linear-gradient(#fffaf0,#fbe6bd);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #e8b45a,0 12px 30px #00000080}
 .ana{background:linear-gradient(#f4505f,#cf2036);box-shadow:inset 0 2px 0 #ffffff60,0 5px 0 #8d1423,0 9px 14px #00000030;text-shadow:0 1px 2px #7a0d1c}.ana:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #ffffff60,0 1px 0 #8d1423}
 .yan{background:linear-gradient(#fbe3b0,#eecb88);box-shadow:inset 0 1.5px 0 #ffffffa0,0 3px 0 #cfa35c}.d>*,.ayar>*{animation:gir .32s backwards cubic-bezier(.2,1.5,.4,1)}.d>:nth-child(2),.ayar>:nth-child(n+3){animation-delay:.05s}.d>:nth-child(3),.ayar>:nth-child(n+5){animation-delay:.1s}.ayar>:nth-child(n+7){animation-delay:.15s}
+.kart .giz{margin:10px 0 0;font-size:15px}.giz a{color:inherit;display:inline-block;padding:10px 6px}
 @keyframes gir{from{transform:translateY(18px) scale(.9);opacity:0}}
 #ipucu{background:linear-gradient(#fffaf0,#fbe3b4)}#ipucu.a{animation:hop .38s cubic-bezier(.2,1.7,.4,1)}@keyframes hop{from{transform:translate(-50%,-50%) scale(.6)}}
 #puan{text-shadow:0 2px 3px #5c0712}
@@ -67,7 +68,20 @@ button{transition:transform .12s}button:active{transform:scale(.95)}
 button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacity:.9}
 .kart .pn{font-size:26px;font-weight:800;margin:0}
 #perde.cam{background:none}
-.ayar .yan{padding:8px 6px;font-size:16px;line-height:1.15}
+/* Tasarım turu 25.12: konfeti kartın arkasında kalır, üst çubukta kontrast, kartta görünür odak, kazanılmış rozet işareti */
+#perde{z-index:1}.kon{z-index:-1}
+#ust .hap,#menuB,#geriB{background:linear-gradient(#127a81,#0a565c)!important}#seri{color:var(--krem)}
+.ana{background:linear-gradient(#dd3045,#c81d33)}
+.kart button:focus-visible,.kart a:focus-visible{outline:3px solid var(--koyu);outline-offset:2px}
+.kart .giz a{padding:13px 8px}
+#ipucu.k{padding:4px 14px;font-size:15px;border-radius:14px;box-shadow:0 3px 0 #00000040}
+#puan.v{animation:pv .42s cubic-bezier(.2,1.6,.4,1)}@keyframes pv{35%{scale:1.24;color:#ffe9a0}}
+.rz div{position:relative}.rz .var:after{content:"";position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;background:#1d8560 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.4l2.8 2.8L13 6.6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 0 0 2px #fff}
+.rz .cub{display:block;height:7px;margin:5px 8px 3px}
+.gn .simdi span:after{content:"";border:6px solid #0000;border-left:10px solid #fff;border-right:0;margin-top:2px}
+.gn button:disabled span:after{content:"";width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Crect x='2' y='6' width='10' height='7' rx='2' fill='%234a1d16'/%3E%3Cpath d='M4.300 6V4.500a2.700 2.700 0 015.400 0V6' fill='none' stroke='%234a1d16' stroke-width='1.800'/%3E%3C/svg%3E") center/contain no-repeat}
+.ayar .yan{padding:8px 10px;font-size:16px;line-height:1.15;text-align:left}.kart .yan:has(>svg){display:flex;align-items:center;gap:9px}.kart .d>.yan:has(>svg){justify-content:center}
+.yan>svg{flex:none;width:26px;height:26px;fill:none;stroke:#4a1d16;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1.5px 0 #00000022)}
 .izgara{display:grid;gap:8px;max-height:52vh;overflow-y:auto;margin:8px -8px 14px;padding:4px 8px;overscroll-behavior:contain;touch-action:pan-y}
 .gn{grid-template-columns:repeat(4,1fr)}.gn button{background:#f3d9a4;padding:4px 0;min-height:60px;font-size:20px;line-height:1.1}.gn button.simdi{background:var(--kirmizi);color:#fff}.gn button:disabled{opacity:.4}.gn span{display:flex;justify-content:center;height:16px}.gn svg{width:16px;height:16px}
 .rz{grid-template-columns:repeat(3,1fr)}.rz div{background:#f7e4ba;border-radius:16px;padding:8px 4px;font-size:14px;line-height:1.15}.rz canvas{position:static;width:46px;height:46px;display:block;margin:0 auto 4px;filter:grayscale(1);opacity:.4}.rz .var{background:#ffdf8a}.rz .var canvas{filter:none;opacity:1}.rz b{display:block}.rz small{font-size:12px}
@@ -83,8 +97,8 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 <div id="puan"></div><div id="alt"></div><div id="dik"></div>
 <div id="ipucu" role="status"></div>
 <div id="perde" role="dialog" aria-modal="true"></div>
-<script src="motor.js?v=c7ea91732a"></script>
-<script src="cizim.js?v=c7ea91732a"></script>
-<script src="oyun.js?v=c7ea91732a"></script>
+<script src="motor.js?v=30e7345896"></script>
+<script src="cizim.js?v=30e7345896"></script>
+<script src="oyun.js?v=30e7345896"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
