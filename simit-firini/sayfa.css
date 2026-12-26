@@ -1,0 +1,99 @@
+/* Simit Fırını web sayfaları (indir, gizlilik, destek). Renkler, yazı tipi, kart ve düğmeler oyundan (www/index.html, www/cizim.js) alınır. */
+:root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d;--cini:#117a80}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--cini);color:var(--koyu);font:600 17px/1.45 "Baloo 2",system-ui,sans-serif}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
+a{color:#a3182b;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--koyu);outline-offset:2px}
+html[lang=tr] .en,html[lang=en] .tr{display:none}
+
+/* Arabanın tentesi: kırmızı beyaz şerit, altı dalgalı */
+.tente{height:46px;flex:none;position:relative;z-index:2;filter:drop-shadow(0 4px 0 #00000038)}
+.tente:before{content:"";position:absolute;inset:0;background:linear-gradient(#f2c661,#d99a2e) top/100% 7px no-repeat,repeating-linear-gradient(90deg,var(--kirmizi) 0 44px,#fff8ea 44px 88px);-webkit-mask:linear-gradient(#000 0 0) top/100% 24px no-repeat,radial-gradient(circle 22px at 50% 0,#000 97%,#0000) 0 24px/44px 22px repeat-x;mask:linear-gradient(#000 0 0) top/100% 24px no-repeat,radial-gradient(circle 22px at 50% 0,#000 97%,#0000) 0 24px/44px 22px repeat-x}
+
+/* Çini duvar ve ahşap tezgâh */
+.duvar{background:radial-gradient(circle at 50% 40%,#fff2c030,#0000 60%),linear-gradient(#0d6a7173,#0d6a7173),url(ekran/cini.webp) 50% 0/62px var(--cini);margin-top:-22px;padding:38px 20px 0}
+.tezgah{flex:1;background:repeating-linear-gradient(#5a2c1050 0 2.5px,#ffdca82e 2.5px 4.5px,#0000 4.5px 58px),linear-gradient(#d99a5b,#bf7a40 45%,#8f5026);border-top:3px solid #ffd9a0;padding:84px 20px 48px}
+.ic{width:min(100%,1040px);margin:0 auto}
+
+.ust{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
+.ust a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:16px;color:#fff;font-weight:800;text-decoration:none;background:linear-gradient(#127a81,#0a565c);box-shadow:inset 0 1.5px 0 #ffffff40,0 3px 6px #00000050}
+.ust a:focus-visible,.alt a:focus-visible{outline-color:#fff}
+.ust .dil{margin-left:auto}
+
+/* Oyundaki pencere kartı */
+.kart{background:linear-gradient(#fffaf0,#fbe6bd);border-radius:28px;padding:26px 24px 24px;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #e8b45a,0 10px 0 #00000038}
+.kart h1{font-size:clamp(40px,7vw,64px);line-height:1.02;font-weight:800;color:var(--kirmizi)}
+.kart h2{font-size:30px;line-height:1.1;font-weight:800;color:var(--kirmizi);margin-bottom:12px}
+.kart h3{font-size:19px;line-height:1.25;font-weight:800;margin:18px 0 2px}
+.kart p+p{margin-top:10px}
+.ana,.yan{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px 22px;border:0;border-radius:16px;font:inherit;font-weight:800;text-decoration:none;text-align:center;cursor:pointer;transition:transform .12s}
+.ana{color:#fff;font-size:22px;background:linear-gradient(#dd3045,#c81d33);box-shadow:inset 0 2px 0 #ffffff60,0 5px 0 #8d1423,0 9px 14px #00000030;text-shadow:0 1px 2px #7a0d1c}
+.ana:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #ffffff60,0 1px 0 #8d1423}
+.ana:disabled{opacity:.6;cursor:default}
+.yan{color:var(--koyu);background:linear-gradient(#fbe3b0,#eecb88);box-shadow:inset 0 1.5px 0 #ffffffa0,0 3px 0 #cfa35c;min-height:48px}
+
+/* Tanıtım: solda kart, sağda telefonda oyun */
+.vitrin{display:grid;gap:26px;justify-items:center;padding-top:18px}
+.vitrin .kart{width:min(100%,460px);text-align:center}
+.vitrin .simge{width:84px;height:84px;margin:0 auto 10px;border-radius:20px;box-shadow:0 4px 0 #00000030}
+.vitrin .soz{font-size:20px;line-height:1.35;margin:10px 0 18px;text-wrap:balance}
+.vitrin .not{font-size:16px;margin-top:14px}
+.telefon{width:min(64vw,250px);border:8px solid var(--koyu);border-radius:38px;overflow:hidden;background:var(--cini);box-shadow:0 10px 0 #00000045;margin-bottom:-64px;position:relative;z-index:1}
+.telefon img{width:100%;aspect-ratio:585/1266}
+
+.bolum{display:grid;gap:22px}
+.bolum+.bolum{margin-top:22px}
+.ozellik{display:grid;gap:10px}
+.ozellik li{background:#f7e4ba;border-radius:16px;padding:12px 14px;line-height:1.3}
+.ozellik b{display:block;font-weight:800;font-size:19px}
+/* Telefonda yana kaydırılır, masaüstünde üçü yan yana */
+.ekranlar{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 12px;overscroll-behavior-x:contain}
+.ekranlar:focus-visible{outline-color:#fff;outline-offset:-3px}
+.ekranlar figure{margin:0;flex:none;width:min(58vw,230px);display:grid;gap:10px;justify-items:center;scroll-snap-align:center}
+.ekranlar .telefon{width:100%;margin:0;border-width:6px;border-radius:28px;box-shadow:0 6px 0 #00000045}
+.ekranlar figcaption{background:var(--krem);border-radius:12px;padding:3px 12px;font-size:16px;line-height:1.25;text-align:center;font-weight:800}
+.kural{display:grid;gap:12px;counter-reset:k}
+.kural li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:center;line-height:1.3;counter-increment:k}
+.kural li:before{content:counter(k);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--kirmizi);color:#fff;font-weight:800;font-size:20px;box-shadow:0 3px 0 #8d1423}
+.ekle{display:grid;gap:10px}
+.ekle li{background:#f7e4ba;border-radius:16px;padding:12px 14px;line-height:1.3}
+.ekle b{color:#a3182b;font-weight:800}
+
+.alt{background:var(--koyu);color:var(--krem);padding:10px 20px}
+.alt .ic{display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px}
+.alt a{color:var(--krem);display:inline-flex;align-items:center;min-height:48px;font-weight:800}
+.alt span{margin-left:auto}
+
+/* Gizlilik ve Destek: duvarın önünde tek kart */
+body.yazi .duvar{flex:1;padding-bottom:48px}
+.yazi .kart{max-width:720px;margin:18px auto 0}
+.yazi .kart h1{font-size:38px;margin-bottom:4px}
+.yazi .kart h2{font-size:24px;margin:26px 0 6px;color:var(--koyu)}
+.yazi .tarih{color:#6b3a2e;font-size:16px}
+form{display:grid;gap:14px;margin-top:6px}
+label{display:grid;gap:4px;font-weight:800}
+textarea,input{font:inherit;font-weight:600;color:inherit;background:#fff;border:2px solid #94703a;border-radius:14px;padding:11px 12px;width:100%;min-height:48px}
+::placeholder{color:#6b5a48;opacity:1}
+.tuzak{position:absolute;left:-9999px}
+.durum:empty{padding:0;margin:0;background:none}
+.durum{background:#f7e4ba;border-radius:14px;padding:10px 14px;font-weight:800}
+
+@media(min-width:900px){
+  .duvar{padding-top:44px}
+  .vitrin{grid-template-columns:minmax(0,1fr) 300px;gap:56px;align-items:center;justify-items:start;padding:26px 0 0}
+  .vitrin .kart{width:100%;text-align:left;padding:38px 40px 36px}
+  .vitrin .simge{margin-left:0}
+  .vitrin .ana{display:inline-flex;min-width:280px}
+  .telefon{width:300px;margin-bottom:-120px}
+  .tezgah{padding-top:150px}
+  .bolum.iki{grid-template-columns:1fr 1fr;align-items:start}
+  .bolum.genis{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:40px}
+  .ekranlar{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;overflow:visible;margin:0;padding:0}
+  .ekranlar figure{width:auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+button[aria-disabled="true"]{opacity:.6;cursor:progress}

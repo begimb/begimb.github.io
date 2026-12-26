@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes for two moves, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#117a80">
-<link rel="stylesheet" href="fonts/baloo.css?v=30e7345896">
+<link rel="stylesheet" href="fonts/baloo.css?v=b5989cbeda">
 <style>
 :root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -86,6 +86,9 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 .gn{grid-template-columns:repeat(4,1fr)}.gn button{background:#f3d9a4;padding:4px 0;min-height:60px;font-size:20px;line-height:1.1}.gn button.simdi{background:var(--kirmizi);color:#fff}.gn button:disabled{opacity:.4}.gn span{display:flex;justify-content:center;height:16px}.gn svg{width:16px;height:16px}
 .rz{grid-template-columns:repeat(3,1fr)}.rz div{background:#f7e4ba;border-radius:16px;padding:8px 4px;font-size:14px;line-height:1.15}.rz canvas{position:static;width:46px;height:46px;display:block;margin:0 auto 4px;filter:grayscale(1);opacity:.4}.rz .var{background:#ffdf8a}.rz .var canvas{filter:none;opacity:1}.rz b{display:block}.rz small{font-size:12px}
 .pay{width:100%;border-radius:18px;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+/* Müşterinin sabrı: sipariş kutusunun altındaki çubuk */
+#sip{position:relative}#sipS{position:absolute;left:12px;right:12px;bottom:3px;height:5px;border-radius:3px;background:#dfbd7e;overflow:hidden}#sipS i{display:block;height:100%;border-radius:3px;background:#1d8560;transition:width .3s,background .3s}
+#sip.son{box-shadow:0 0 0 3px #d3263a}#sip.son #sipS i{background:#d3263a}#sip.son{animation:sab .7s ease-in-out infinite}@keyframes sab{50%{transform:rotate(-2.5deg) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style><meta name="description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Tarayıcıda oyna.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -93,12 +96,12 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 </head><body>
 <canvas id="c" aria-label="Simit Fırını"></canvas>
 <div id="cen"></div>
-<div id="ust"><div class="hap"><span id="gun"></span><span id="seri"></span></div><div class="hap" id="sip" hidden><canvas id="sipC" width="96" height="96"></canvas><b id="sipN"></b></div><button id="geriB" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3 9l5 5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+<div id="ust"><div class="hap"><span id="gun"></span><span id="seri"></span></div><div class="hap" id="sip" hidden><canvas id="sipC" width="96" height="96"></canvas><b id="sipN"></b><span id="sipS" hidden><i></i></span></div><button id="geriB" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3 9l5 5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
 <div id="puan"></div><div id="alt"></div><div id="dik"></div>
 <div id="ipucu" role="status"></div>
 <div id="perde" role="dialog" aria-modal="true"></div>
-<script src="motor.js?v=30e7345896"></script>
-<script src="cizim.js?v=30e7345896"></script>
-<script src="oyun.js?v=30e7345896"></script>
+<script src="motor.js?v=b5989cbeda"></script>
+<script src="cizim.js?v=b5989cbeda"></script>
+<script src="oyun.js?v=b5989cbeda"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
