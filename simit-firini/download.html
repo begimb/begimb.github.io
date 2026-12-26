@@ -24,20 +24,27 @@
 <div class="duvar"><div class="ic">
   <nav class="ust" aria-label="Language"><a class="dil" href="indir.html" lang="tr" hreflang="tr">Türkçe</a></nav>
   <div class="vitrin">
-    <div class="kart">
-      <img class="simge" src="icons/icon-192.png" width="84" height="84" alt="">
-      <h1>Simit Fırını</h1>
+    <div class="giris">
+      <h1>Simit <span>Fırını</span></h1>
       <p class="soz">Lay the dough on the tray, let full rows bake, take them before they burn.</p>
       <a class="ana oyna" href="./">Play in your browser</a>
-      <p class="not">Free, no sign-up. Works offline after the first visit.</p>
-      <p class="not"><span>The phone app is coming soon. Until then,</span> <a href="#ekle">add the game to your home screen.</a></p>
+      <p class="not"><span>Free, no sign-up. Works offline after the first visit.</span> <span>The phone app is coming soon. Until then,</span> <a href="#ekle">add the game to your home screen.</a></p>
     </div>
-    <div class="telefon"><img src="ekran/en-oyun.webp" width="585" height="1266" alt="Game screen: the simit cart, dough on an eight by eight tray, one baked row and three dough pieces below"></div>
+    <div class="ikili" aria-hidden="true">
+      <img class="telefon" src="ekran/en-kazandi.webp" width="585" height="1266" alt="">
+      <img class="telefon" src="ekran/en-oyun.webp" width="585" height="1266" alt="">
+    </div>
   </div>
 </div></div>
 <div class="tezgah"><div class="ic">
-  <section class="bolum genis" aria-labelledby="neler">
-    <div class="kart">
+  <div class="ekranlar" role="group" tabindex="0" aria-label="Screens from the game">
+    <figure><img class="telefon" loading="lazy" src="ekran/en-oyun.webp" width="585" height="1266" alt="Game screen: the simit cart, dough on an eight by eight tray, one baked row and three dough pieces below"><figcaption>Lay the dough, bake the row</figcaption></figure>
+    <figure><img class="telefon" loading="lazy" src="ekran/en-kazandi.webp" width="585" height="1266" alt="End of day card: three stars, the score and the next shop decoration"><figcaption>End the day with up to three stars</figcaption></figure>
+    <figure><img class="telefon" loading="lazy" src="ekran/en-gunler.webp" width="585" height="1266" alt="Days screen: finished days and their stars"><figcaption>A new goal every day</figcaption></figure>
+    <figure><img class="telefon" loading="lazy" src="ekran/en-rozetler.webp" width="585" height="1266" alt="Badges screen: earned badges and the next ones"><figcaption>Collect 12 badges</figcaption></figure>
+  </div>
+  <div class="kart iki">
+    <section aria-labelledby="neler">
       <h2 id="neler">What’s in the game</h2>
       <ul class="ozellik">
         <li><b>Days</b><span>A new goal every day. Earn up to three stars, replay a day for the ones you missed.</span></li>
@@ -47,31 +54,26 @@
         <li><b>12 badges</b><span>From Apprentice to Master baker.</span></li>
         <li><b>Shop decorations</b><span>Stars bring a lucky charm, a geranium and a bakery cat to your shop.</span></li>
       </ul>
-    </div>
-    <div class="ekranlar" role="group" tabindex="0" aria-label="Screens from the game">
-      <figure><div class="telefon"><img loading="lazy" src="ekran/en-kazandi.webp" width="585" height="1266" alt="End of day card: three stars, the score and the next shop decoration"></div><figcaption>End of day</figcaption></figure>
-      <figure><div class="telefon"><img loading="lazy" src="ekran/en-gunler.webp" width="585" height="1266" alt="Days screen: finished days and their stars"></div><figcaption>Days</figcaption></figure>
-      <figure><div class="telefon"><img loading="lazy" src="ekran/en-rozetler.webp" width="585" height="1266" alt="Badges screen: earned badges and the next ones"></div><figcaption>Badges</figcaption></figure>
-    </div>
-  </section>
-  <div class="bolum iki">
-    <section class="kart" aria-labelledby="nasil">
-      <h2 id="nasil">How to play</h2>
-      <ol class="kural">
-        <li>Drag the dough onto the tray. A full row or column bakes in 2 moves.</li>
-        <li>Tap it once baked. Wait too long and it burns.</li>
-        <li>Touching rows come out together and multiply your points.</li>
-        <li>A burnt row leaves coal that takes up space.</li>
-      </ol>
     </section>
-    <section class="kart" id="ekle" aria-labelledby="ekleB">
-      <h2 id="ekleB">Add it to your home screen</h2>
-      <ul class="ekle">
-        <li><b>iPhone:</b> <span>open the game in Safari, tap Share, then Add to Home Screen.</span></li>
-        <li><b>Android:</b> <span>open the game in Chrome, then choose Install app from the menu.</span></li>
-      </ul>
-      <p style="margin-top:12px">It opens full screen like an app and keeps your progress on your phone.</p>
-    </section>
+    <div>
+      <section aria-labelledby="nasil">
+        <h2 id="nasil">How to play</h2>
+        <ol class="kural">
+          <li>Drag the dough onto the tray. A full row or column bakes in 2 moves.</li>
+          <li>Tap it once baked. Wait too long and it burns.</li>
+          <li>Touching rows come out together and multiply your points.</li>
+          <li>A burnt row leaves coal that takes up space.</li>
+        </ol>
+      </section>
+      <section id="ekle" aria-labelledby="ekleB">
+        <h2 id="ekleB">Add it to your home screen</h2>
+        <ul class="ekle">
+          <li><b>iPhone:</b> <span>open the game in Safari, tap Share, then Add to Home Screen.</span></li>
+          <li><b>Android:</b> <span>open the game in Chrome, then choose Install app from the menu.</span></li>
+          <li>It opens full screen like an app and keeps your progress on your phone.</li>
+        </ul>
+      </section>
+    </div>
   </div>
 </div></div>
 </main>
