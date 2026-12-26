@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
-<title>Simit Fırını</title>
+<title>Simit Fırını: blok bulmaca oyunu, tarayıcıda oyna</title>
 <meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes for two moves, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#117a80">
-<link rel="stylesheet" href="fonts/baloo.css?v=9e7e0abc47">
+<link rel="stylesheet" href="fonts/baloo.css?v=850eb1afa5">
 <style>
 :root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -90,18 +90,28 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 #sip{position:relative}#sipS{position:absolute;left:12px;right:12px;bottom:3px;height:5px;border-radius:3px;background:#dfbd7e;overflow:hidden}#sipS i{display:block;height:100%;border-radius:3px;background:#1d8560;transition:width .3s,background .3s}
 #sip.son{box-shadow:0 0 0 3px #d3263a}#sip.son #sipS i{background:#d3263a}#sip.son{animation:sab .7s ease-in-out infinite}@keyframes sab{50%{transform:rotate(-2.5deg) scale(1.04)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style><meta name="description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Tarayıcıda oyna.">
+</style><meta name="description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Ücretsiz blok bulmaca; üyelik yok, tarayıcıda hemen oyna.">
+<link rel="canonical" href="https://begimb.github.io/simit-firini/">
+<link rel="alternate" hreflang="tr" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="en" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="x-default" href="https://begimb.github.io/simit-firini/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Simit Fırını"><meta property="og:url" content="https://begimb.github.io/simit-firini/">
+<meta property="og:title" content="Simit Fırını: blok bulmaca oyunu, tarayıcıda oyna"><meta property="og:description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Ücretsiz blok bulmaca; üyelik yok, tarayıcıda hemen oyna.">
+<meta property="og:image" content="https://begimb.github.io/simit-firini/ekran/kart.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="tr_TR"><meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Simit Fırını","url":"https://begimb.github.io/simit-firini/","description":"Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Ücretsiz blok bulmaca; üyelik yok, tarayıcıda hemen oyna.","image":"https://begimb.github.io/simit-firini/ekran/kart.jpg","inLanguage":"tr","genre":"Puzzle","gamePlatform":"Web browser","playMode":"SinglePlayer","publisher":{"@type":"Organization","name":"Atlas Stüdyo"}}</script>
+<script>new MutationObserver(()=>{const m={"tr":["Simit Fırını: blok bulmaca oyunu, tarayıcıda oyna","Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Ücretsiz blok bulmaca; üyelik yok, tarayıcıda hemen oyna."],"en":["Simit Fırını: play the bakery block puzzle online","Lay the dough on the tray, let full rows bake, take them before they burn. A free block puzzle; no sign-up, play right in your browser."]}[document.documentElement.lang];if(m){document.title=m[0];document.querySelector('meta[name=description]').content=m[1]}}).observe(document.documentElement,{attributeFilter:['lang']})</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Simit Fırını">
 </head><body>
+<h1 style="position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap">Simit Fırını</h1>
 <canvas id="c" aria-label="Simit Fırını"></canvas>
 <div id="cen"></div>
 <div id="ust"><div class="hap"><span id="gun"></span><span id="seri"></span></div><div class="hap" id="sip" hidden><canvas id="sipC" width="96" height="96"></canvas><b id="sipN"></b><span id="sipS" hidden><i></i></span></div><button id="geriB" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3 9l5 5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
 <div id="puan"></div><div id="alt"></div><div id="dik"></div>
 <div id="ipucu" role="status"></div>
 <div id="perde" role="dialog" aria-modal="true"></div>
-<script src="motor.js?v=9e7e0abc47"></script>
-<script src="cizim.js?v=9e7e0abc47"></script>
-<script src="oyun.js?v=9e7e0abc47"></script>
+<script src="motor.js?v=850eb1afa5"></script>
+<script src="cizim.js?v=850eb1afa5"></script>
+<script src="oyun.js?v=850eb1afa5"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
