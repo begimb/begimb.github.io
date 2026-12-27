@@ -162,7 +162,7 @@
   function firsat(tarih, m) { const a = Object.keys(URUN).filter(id => URUN[id].f && URUN[id].k !== 'paket'), b = (Math.imul(+tarih | 0, 0x9E3779B1) >>> 8) % a.length; for (let k = 0; k < a.length; k++) { const id = a[(b + k) % a.length]; if (!m.sahip?.[id]) return id; } } // tam listeden seçilir: başka görünüm alınınca günün fırsatı değişmez
   const fiyat = (id, tarih, m) => m.fg !== tarih && firsat(tarih, m) === id ? Math.round(URUN[id].f * .7 / 5) * 5 : URUN[id].f;
   function satinAl(m, id, tarih) {
-    const u = URUN[id]; m.env ??= {}; m.sahip ??= {}; m.tak ??= {}; if (!u || !u.f || m.sahip[id]) return null;
+    const u = URUN[id]; m.env = m.env || {}; m.sahip = m.sahip || {}; m.tak = m.tak || {}; if (!u || !u.f || m.sahip[id]) return null;
     const f = fiyat(id, tarih, m); if (!(m.para >= f)) return null; m.para -= f; if (f < u.f) m.fg = tarih;
     if (u.k === 'guc' || u.k === 'paket') for (const [q, n] of Object.entries(u.ic || { [id]: 1 })) m.env[q] = (m.env[q] || 0) + n; else { m.sahip[id] = 1; m.tak[u.k] = id; }
     return { f };
@@ -206,7 +206,7 @@
   const YOL = [{ y: 3, sus: 0 }, { y: 5, para: 40 }, { y: 8, sus: 1 }, { y: 11, env: { supurge: 1 } }, { y: 14, sus: 2 }, { y: 17, para: 80 }, { y: 21, sus: 3 }, { y: 25, env: { usta: 1, altin: 1 } }, { y: 30, sus: 4 }, { y: 36, tak: 'tac' }, { y: 42, sus: 5 }, { y: 50, para: 300 }];
   const yolVar = (m, i) => YOL[i] && YOL[i].sus == null && (m.yil || 0) >= YOL[i].y && !m.yolA?.[i];
   function yolAl(m, i) {
-    if (!yolVar(m, i)) return null; const q = YOL[i]; (m.yolA ??= {})[i] = 1; m.env ??= {}; m.sahip ??= {}; m.tak ??= {};
+    if (!yolVar(m, i)) return null; const q = YOL[i]; (m.yolA = m.yolA || {})[i] = 1; m.env = m.env || {}; m.sahip = m.sahip || {}; m.tak = m.tak || {};
     if (q.para) m.para = (m.para || 0) + q.para; for (const [k, n] of Object.entries(q.env || {})) m.env[k] = (m.env[k] || 0) + n; if (q.tak) { m.sahip[q.tak] = 1; m.tak[URUN[q.tak].k] = q.tak; }
     return q;
   }
@@ -230,6 +230,15 @@
   }
   // İzin kartı: ilk kez, "şimdi değil" denirse 7 gün sonra bir kez daha. m.bilS: kaç kez soruldu, m.bilT: son sorulduğu an
   const bildirimSor = (m, simdi) => m.bil == null && (!m.bilS || m.bilS === 1 && simdi - m.bilT >= 7 * 864e5);
-  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, BILDIRIM, bildirimPlan, bildirimSor };
+  // ---- Geri dönüş: 3 gün ve daha uzun ara verip dönene para; 14 günde en çok bir kez. m.son: son açılış anı (saat geri alınsa da geri gitmez), m.dnT: son ödül anı ----
+  // Ayrılırken canlı olan günün tepsisi serisi (son tepsi, son açılış günü ya da bir önceki gün) kopmasın diye son tepsi dün sayılır.
+  const DONUS = { gun: 3, para: 150, ara: 14 };
+  function donus(m, simdi) {
+    const eski = m.son || 0; m.son = Math.max(eski, simdi); if (!eski || simdi - eski < DONUS.gun * 864e5 || m.dnT && simdi - m.dnT < DONUS.ara * 864e5) return null;
+    m.dnT = simdi; m.para = (m.para || 0) + DONUS.para; const dun = ms => { const d = new Date(ms); d.setDate(d.getDate() - 1); return tarihNo(d.getTime()); };
+    const seri = m.gs > 0 && (m.gt === tarihNo(eski) || m.gt === dun(eski)) ? m.gs : 0; if (seri) m.gt = dun(simdi);
+    return { para: DONUS.para, seri };
+  }
+  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, BILDIRIM, bildirimPlan, bildirimSor, DONUS, donus };
   if (typeof module !== 'undefined') module.exports = api; else root.Motor = api;
 })(this);
