@@ -4,6 +4,7 @@
 // Ateş: son alıştan en çok ATES hamle sonra yeniden alırsan büyür (en çok 5), her kademe +%10 puan.
 // Altın simit (7. gün): alınırsa +100, yanarsa gider. Boş tepsi: +500.
 // Sipariş (3. gün): istenen üründen yeterince alınca bonus. Müşteri sip.sabir hamle bekler; giderse ateş söner.
+// Dükkân: yalnız oyun içi para. Gün bitince, görevden, ödül yolundan ve artanlardan kazanılır; güç, görünüm ve pakete harcanır (dosyanın sonu).
 (function (root) {
   const N = 8, PISME = 2, ALMA = 3, ATES = 4, ALTIN = 8, KOMUR = 9, BUYUK = 24;
   // [hücreler, ağırlık, ürün rengi]
@@ -141,9 +142,73 @@
     if (!s.usta) return null; s.usta = 0;
     const dolu = [...Array(N).keys()].sort((a, b) => huc(b).filter(i => s.t[i]).length - huc(a).filter(i => s.t[i]).length).slice(0, 3);
     const h = [...new Set([...dolu.flatMap(huc), ...s.t.keys()].filter((i, k) => s.t[i] && (k < 3 * N || s.t[i] === KOMUR)))];
-    h.forEach(i => s.t[i] = 0); s.pis = {}; dagit(s);
+    const alt = s.alt; h.forEach(i => s.t[i] = 0); s.pis = {}; dagit(s); if (alt != null) s.alt = alt; // eldeki altın hamur usta gelince kaybolmaz
     return h;
   }
-  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan };
+  // ---- Dükkân: yalnız oyun içi para (gerçek para yok). m: kayıt { para, env: güç stoğu, sahip: alınan görünümler, tak: takılı görünüm, fg: fırsatın alındığı gün } ----
+  // k: guc (harcanır), araba / simit / sapka (bir kez alınır), paket (ic: içindeki güçler). f: fiyat. e: yeni | pop etiketi
+  const URUN = {
+    geri: { k: 'guc', f: 40 }, altin: { k: 'guc', f: 45 }, eldiven: { k: 'guc', f: 50, e: 'pop' }, supurge: { k: 'guc', f: 60 }, usta: { k: 'guc', f: 120 },
+    turkuaz: { k: 'araba', f: 150, e: 'pop' }, mor: { k: 'araba', f: 220, e: 'yeni' }, corek: { k: 'simit', f: 120 }, seker: { k: 'simit', f: 200, e: 'yeni' },
+    kasket: { k: 'sapka', f: 100 }, bandana: { k: 'sapka', f: 160, e: 'yeni' }, tac: { k: 'sapka', yol: 36 }, // taç satılmaz: ödül yolundan çıkar
+    cirak: { k: 'paket', f: 150, ic: { geri: 2, supurge: 1, eldiven: 1 } }, kalfa: { k: 'paket', f: 260, e: 'pop', ic: { usta: 1, supurge: 2, altin: 2 } }, bayram: { k: 'paket', f: 390, ic: { geri: 2, altin: 2, eldiven: 2, supurge: 2, usta: 1 } }
+  };
+  // Kazanç: biten gün puan/100 + yeni yıldız başına 10; sonsuz mod puan/200; bitmeyen gün ödemez. tekrar: geçilmiş gün yeniden oynanıyorsa yalnız yeni yıldız öder (kolay günle para kasılmasın)
+  const kazanc = (s, yy = 0, tekrar = false) => bitti(s) === 'kazandi' ? (tekrar ? 0 : Math.round(s.puan / 100)) + 10 * yy : s.gun ? 0 : Math.round(s.puan / 200);
+  // Günün fırsatı: tarihe göre herkese aynı ürün, %30 indirimli, günde bir kez. Paket ve alınmış görünüm fırsat olmaz.
+  function firsat(tarih, m) { const a = Object.keys(URUN).filter(id => URUN[id].f && URUN[id].k !== 'paket'), b = (Math.imul(+tarih | 0, 0x9E3779B1) >>> 8) % a.length; for (let k = 0; k < a.length; k++) { const id = a[(b + k) % a.length]; if (!m.sahip?.[id]) return id; } } // tam listeden seçilir: başka görünüm alınınca günün fırsatı değişmez
+  const fiyat = (id, tarih, m) => m.fg !== tarih && firsat(tarih, m) === id ? Math.round(URUN[id].f * .7 / 5) * 5 : URUN[id].f;
+  function satinAl(m, id, tarih) {
+    const u = URUN[id]; m.env ??= {}; m.sahip ??= {}; m.tak ??= {}; if (!u || !u.f || m.sahip[id]) return null;
+    const f = fiyat(id, tarih, m); if (!(m.para >= f)) return null; m.para -= f; if (f < u.f) m.fg = tarih;
+    if (u.k === 'guc' || u.k === 'paket') for (const [q, n] of Object.entries(u.ic || { [id]: 1 })) m.env[q] = (m.env[q] || 0) + n; else { m.sahip[id] = 1; m.tak[u.k] = id; }
+    return { f };
+  }
+  const tak = (m, id) => m.sahip?.[id] ? (m.tak[URUN[id].k] = id, true) : false;
+  // Güçler: işe yaramayacaksa null döner, stok harcanmaz
+  function guc(s, id) {
+    if (id === 'supurge') { const h = [...s.t.keys()].filter(i => s.t[i] === KOMUR); if (!h.length) return null; h.forEach(i => s.t[i] = 0); for (const d of Object.keys(s.pis)) if (huc(+d).some(i => !s.t[i])) delete s.pis[d]; return { tur: 'supur', h }; }
+    if (id === 'eldiven') { const g = Object.keys(s.pis).map(Number).filter(d => s.pis[d] > PISME); if (!g.length) return null; g.forEach(d => s.pis[d] = PISME); return { tur: 'eldiven', g }; } // yanma süresi başa döner
+    if (id === 'altin') { const k = s.el.findIndex(p => p != null); if (s.alt != null || k < 0) return null; s.alt = k; return { tur: 'altinHamur', k }; }
+    if (id === 'geri' || id === 'usta') { if (s[id] ?? 1) return null; s[id] = 1; return { tur: id }; }
+    return null;
+  }
+  function kullan(m, s, id) { if (!(m.env?.[id] > 0)) return null; const o = guc(s, id); if (o) m.env[id]--; return o; }
+  // ---- Günlük görevler: her gün 3 görev, tarihe göre herkese aynı. [sayaç, hedef, ödül, en erken gün] ----
+  // sat: alınan sıra, cok: birden çok sırayı birlikte alma, sip: sipariş, alt: altın simit, gun: biten tepsi, yanmaz: yakmadan biten tepsi, ates: ateşi 3. kademeye çıkarma
+  const GOREV = [['sat', 12, 30, 1], ['sat', 20, 45, 4], ['cok', 2, 25, 1], ['cok', 4, 40, 4], ['sip', 3, 35, 3], ['sip', 5, 50, 6], ['alt', 2, 30, 7], ['gun', 1, 25, 1], ['gun', 2, 45, 1], ['yanmaz', 1, 40, 1], ['ates', 1, 35, 3]];
+  function gorevler(tarih, gun) {
+    const r = { tohum: +tarih | 0 }, a = GOREV.filter(q => gun >= q[3]), o = [];
+    while (o.length < 3) { const [k, n, odul] = a[Math.floor(rast(r) * a.length)]; if (!o.some(q => q.k === k)) o.push({ k, n, odul }); }
+    return o;
+  }
+  // m.gv: { t: tarih, g: o günkü gün (görevler gün içinde değişmesin), say: sayaçlar, al: alınan ödüller }
+  function gorevBak(m, tarih) { if (m.gv?.t !== tarih) m.gv = { t: tarih, g: m.gun || 1, say: {}, al: {} }; return gorevler(tarih, m.gv.g).map((q, i) => ({ ...q, v: Math.min(q.n, m.gv.say[q.k] || 0), al: !!m.gv.al[i] })); }
+  // Sayaç artar; bu artışla tamamlanan görevlerin sırası döner
+  function gorevSay(m, tarih, k, n = 1) { const once = gorevBak(m, tarih); if (n > 0) m.gv.say[k] = (m.gv.say[k] || 0) + n; return gorevBak(m, tarih).flatMap((q, i) => q.v >= q.n && once[i].v < q.n ? [i] : []); }
+  function gorevAl(m, i) { const q = m.gv && gorevBak(m, m.gv.t)[i]; if (!q || q.al || q.v < q.n) return 0; m.gv.al[i] = 1; m.para = (m.para || 0) + q.odul; return q.odul; }
+  // ---- Seri ödülü: üst üste biten günler tepsiye bedava güçle başlatır. 2: altın hamur, 4: iki geri alma, 6: kömürün yarısı süpürülmüş ----
+  const seriKat = seri => seri >= 6 ? 3 : seri >= 4 ? 2 : seri >= 2 ? 1 : 0;
+  function seriBasla(s, seri) {
+    const k = seriKat(seri); if (k >= 1) s.alt = 0; if (k >= 2) s.geri = 2;
+    if (k >= 3) [...s.t.keys()].filter(i => s.t[i] === KOMUR).forEach((i, n) => { if (n % 2 === 0) s.t[i] = 0; });
+    return k;
+  }
+  // ---- Ödül yolu: toplanan yıldızla açılan basamaklar. sus: dükkân süsü (kendiliğinden açılır), para / env / tak: bir kez alınır ----
+  const YOL = [{ y: 3, sus: 0 }, { y: 5, para: 40 }, { y: 8, sus: 1 }, { y: 11, env: { supurge: 1 } }, { y: 14, sus: 2 }, { y: 17, para: 80 }, { y: 21, sus: 3 }, { y: 25, env: { usta: 1, altin: 1 } }, { y: 30, sus: 4 }, { y: 36, tak: 'tac' }, { y: 42, sus: 5 }, { y: 50, para: 300 }];
+  const yolVar = (m, i) => YOL[i] && YOL[i].sus == null && (m.yil || 0) >= YOL[i].y && !m.yolA?.[i];
+  function yolAl(m, i) {
+    if (!yolVar(m, i)) return null; const q = YOL[i]; (m.yolA ??= {})[i] = 1; m.env ??= {}; m.sahip ??= {}; m.tak ??= {};
+    if (q.para) m.para = (m.para || 0) + q.para; for (const [k, n] of Object.entries(q.env || {})) m.env[k] = (m.env[k] || 0) + n; if (q.tak) { m.sahip[q.tak] = 1; m.tak[URUN[q.tak].k] = q.tak; }
+    return q;
+  }
+  const yolBekleyen = m => YOL.filter((_, i) => yolVar(m, i)).length;
+  // ---- Artanlar: gün bitince fırında kalan sıra (4), canlı ateş kademesi (2) ve kullanılmayan geri alma (5) paraya döner ----
+  function artan(s) {
+    if (bitti(s) !== 'kazandi') return { sira: 0, ates: 0, geri: 0, para: 0 };
+    const sira = Object.keys(s.pis).length, ates = s.ates >= 2 && s.hamle - s.sonAl <= ATES ? s.ates : 0, geri = s.geri ?? 1;
+    return { sira, ates, geri, para: sira * 4 + ates * 2 + geri * 5 };
+  }
+  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, YOL, yolAl, yolBekleyen, artan };
   if (typeof module !== 'undefined') module.exports = api; else root.Motor = api;
 })(this);
