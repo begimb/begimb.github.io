@@ -6,7 +6,7 @@
 // Sipariş (3. gün): istenen üründen yeterince alınca bonus. Müşteri sip.sabir hamle bekler; giderse ateş söner.
 // Dükkân: yalnız oyun içi para. Gün bitince, görevden, ödül yolundan ve artanlardan kazanılır; güç, görünüm ve pakete harcanır (dosyanın sonu).
 (function (root) {
-  const N = 8, PISME = 2, ALMA = 3, ATES = 4, ALTIN = 8, KOMUR = 9, BUYUK = 24;
+  const N = 8, PISME = 1, ALMA = 4, ATES = 4, ALTIN = 8, KOMUR = 9, BUYUK = 24;
   // [hücreler, ağırlık, ürün rengi]
   const SEKIL = [
     [[[0, 0]], 2, 1], [[[0, 0], [0, 1]], 4, 2], [[[0, 0], [1, 0]], 4, 2],
@@ -60,25 +60,26 @@
   // Gün ayarı: her 5. gün yoğun, ertesi gün rahat. gun=0 sonsuz mod. sabirK: müşteri istediği ürün başına kaç hamle bekler.
   function gunAyar(g) {
     if (!g) return { hedef: Infinity, komur: 0, zor: false, siparis: true, altin: true, komurAdet: 3, ...sonsuzAyar(0) };
-    if (g < 0) return { hedef: 4900, komur: 10, zor: false, alma: 2, siparis: true, altin: true, yardim: .25, buyuk: 0, komurAdet: 3, sabirK: 2.2 }; // günün tepsisi
+    if (g < 0) return { hedef: 4900, komur: 10, zor: false, alma: 3, siparis: true, altin: true, yardim: .25, buyuk: 0, komurAdet: 3, sabirK: 2.2 }; // günün tepsisi
     const zor = g % 5 === 0, nefes = g > 5 && g % 5 === 1;
     let h = g < 3 ? 800 * g - 400 : 2400 + 650 * Math.min(g - 3, 3) + 10 * Math.max(0, Math.min(g, 30) - 6); // 30. günden sonra hedef sabit
     if (zor) h *= 1.5;
-    return { hedef: Math.round(h / 50) * 50, komur: g < 3 ? 0 : Math.min(8, g + 2) + (zor ? 4 : 0), zor, alma: g < 4 ? 3 : 2, siparis: g >= 3, altin: g >= 7, yardim: g < 3 ? .8 : zor ? .2 : .25, buyuk: g < 8 || nefes ? 0 : Math.min(1, (g - 5) / 12), komurAdet: g < 12 ? 3 : 4, sabirK: Math.max(1.6, 3.2 - g * .08) };
+    return { hedef: Math.round(h / 50) * 50, komur: g < 3 ? 0 : Math.min(8, g + 2) + (zor ? 4 : 0), zor, alma: g < 4 ? 4 : 3, siparis: g >= 3, altin: g >= 7, yardim: g < 3 ? .8 : zor ? .2 : .25, buyuk: g < 8 || nefes ? 0 : Math.min(1, (g - 5) / 12), komurAdet: g < 12 ? 3 : 4, sabirK: Math.max(1.6, 3.2 - g * .08) };
   }
   // Sonsuz modda fırın puanla kızışır
-  const sonsuzAyar = p => ({ alma: p < 3000 ? 3 : 2, buyuk: p < 2000 ? 0 : Math.min(1, p / 6000), yardim: .4 - .35 * Math.min(1, p / 10000), sabirK: 2 - .8 * Math.min(1, p / 10000) });
+  const sonsuzAyar = p => ({ alma: p < 3000 ? 4 : 3, buyuk: p < 2000 ? 0 : Math.min(1, p / 6000), yardim: .4 - .35 * Math.min(1, p / 10000), sabirK: 2 - .8 * Math.min(1, p / 10000) });
   function kizis(s, olay) {
     if (s.gun) return; const { alma, ...a } = sonsuzAyar(s.puan); Object.assign(s, a);
     if (alma < s.alma && !Object.values(s.pis).some(t => t >= PISME)) { s.alma = alma; olay.push({ tur: 'kizdi' }); } // hazır sıra varken süre kısalmaz: göz önünde aniden yanmasın
   }
   function yeni(gun, tohum, a = gunAyar(gun)) {
-    const s = { t: Array(N * N).fill(0), pis: {}, el: [], tohum: tohum | 0, puan: 0, hamle: 0, gun, hedef: a.hedef, zor: a.zor, zincir: 0, sira: 0, yanan: 0, usta: 1, geri: 1, v: 2, alma: a.alma, yardim: a.yardim, altin: a.altin, altSay: 0, alt: null, ates: 0, sonAl: -99, sip: null, sipBit: 0, kacan: 0, buyuk: a.buyuk, komurAdet: a.komurAdet, sabirK: a.sabirK };
+    const s = { t: Array(N * N).fill(0), pis: {}, el: [], tohum: tohum | 0, puan: 0, hamle: 0, gun, hedef: a.hedef, zor: a.zor, zincir: 0, sira: 0, yanan: 0, usta: 1, geri: 1, v: 3, alma: a.alma, yardim: a.yardim, altin: a.altin, altSay: 0, alt: null, ates: 0, sonAl: -99, sip: null, sipBit: 0, kacan: 0, buyuk: a.buyuk, komurAdet: a.komurAdet, sabirK: a.sabirK };
     if (a.siparis) siparis(s);
     for (let k = 0; k < a.komur;) { const i = Math.floor(rast(s) * N * N); if (!s.t[i]) { s.t[i] = KOMUR; k++; } }
     if (gun === 1) { // öğretici: ilk parça tam boşluğa oturur
       [0, 1, 2, 6, 7].forEach((c, i) => s.t[4 * N + c] = [3, 3, 3, 2, 2][i]);
       [0, 1, 5, 6, 7].forEach((c, i) => s.t[5 * N + c] = [2, 2, 3, 3, 3][i]);
+      s.t[7 * N + 3] = s.t[7 * N + 4] = 1; // çift sıra çıkınca tepsi boşalıp gün iki hamlede bitmesin
       s.el = [3, 3, 9];
     } else dagit(s);
     return s;
@@ -134,6 +135,8 @@
     bekle(s, olay);
     return olay;
   }
+  // 4. günden beri komşu fırınla yarış (Püskül'deki gibi): komşu her hamlede 90 puanlık yol alır. Yalnız yarıştır; günün kazanılıp kaybedilmesini değiştirmez.
+  const komsu_yarisi = s => { if (!(s.gun > 3)) return null; const P = Math.round(s.hedef / 90); return { oran: Math.min(1, s.hamle / P), bitti: s.hamle >= P }; };
   const bitti = s => s.puan >= s.hedef ? 'kazandi' : !Object.keys(s.pis).length && !s.el.some(p => p != null && yerler(s, p).length) ? 'kaybetti' : null;
   // 1 yıldız: gün bitti. +1: hiç yakmadın. +1: büyük zincir (ilk günler 3, sonra 4 sıra birden).
   const zincirHedef = g => g > 0 && g < 4 ? 3 : 4, yildiz = s => 1 + !s.yanan + (s.zincir >= zincirHedef(s.gun));
@@ -189,11 +192,16 @@
   function gorevAl(m, i) { const q = m.gv && gorevBak(m, m.gv.t)[i]; if (!q || q.al || q.v < q.n) return 0; m.gv.al[i] = 1; m.para = (m.para || 0) + q.odul; return q.odul; }
   // ---- Seri ödülü: üst üste biten günler tepsiye bedava güçle başlatır. 2: altın hamur, 4: iki geri alma, 6: kömürün yarısı süpürülmüş ----
   const seriKat = seri => seri >= 6 ? 3 : seri >= 4 ? 2 : seri >= 2 ? 1 : 0;
+  const yariSupur = s => [...s.t.keys()].filter(i => s.t[i] === KOMUR).forEach((i, n) => { if (n % 2 === 0) s.t[i] = 0; });
   function seriBasla(s, seri) {
     const k = seriKat(seri); if (k >= 1) s.alt = 0; if (k >= 2) s.geri = 2;
-    if (k >= 3) [...s.t.keys()].filter(i => s.t[i] === KOMUR).forEach((i, n) => { if (n % 2 === 0) s.t[i] = 0; });
+    if (k >= 3) yariSupur(s);
     return k;
   }
+  // ---- Kaybedene yardım: aynı günü üst üste iki kez kaybedene kömürün yarısı süpürülür ve sıra tamamlayan hamur daha sık gelir; üçüncüden sonra büyük hamur da gelmez. Hedef ve kurallar değişmez.
+  // Ölçüm (bot, sabırlı/dalgın kayıp %): 10. gün 44/74, yardımla 24/57 ve 23/42; 20. gün 66/85, yardımla 42/74 ve 16/48 ----
+  const destekKat = kayip => kayip >= 3 ? 2 : kayip >= 2 ? 1 : 0;
+  function destek(s, kayip) { const k = destekKat(kayip); if (k) { yariSupur(s); s.yardim = Math.max(s.yardim, k > 1 ? .8 : .5); s.buyuk = k > 1 ? 0 : s.buyuk / 2; } return k; }
   // ---- Ödül yolu: toplanan yıldızla açılan basamaklar. sus: dükkân süsü (kendiliğinden açılır), para / env / tak: bir kez alınır ----
   const YOL = [{ y: 3, sus: 0 }, { y: 5, para: 40 }, { y: 8, sus: 1 }, { y: 11, env: { supurge: 1 } }, { y: 14, sus: 2 }, { y: 17, para: 80 }, { y: 21, sus: 3 }, { y: 25, env: { usta: 1, altin: 1 } }, { y: 30, sus: 4 }, { y: 36, tak: 'tac' }, { y: 42, sus: 5 }, { y: 50, para: 300 }];
   const yolVar = (m, i) => YOL[i] && YOL[i].sus == null && (m.yil || 0) >= YOL[i].y && !m.yolA?.[i];
@@ -209,6 +217,19 @@
     const sira = Object.keys(s.pis).length, ates = s.ates >= 2 && s.hamle - s.sonAl <= ATES ? s.ates : 0, geri = s.geri ?? 1;
     return { sira, ates, geri, para: sira * 4 + ates * 2 + geri * 5 };
   }
-  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, YOL, yolAl, yolBekleyen, artan };
+  // Eski kayıt (v2): sıra 2 hamlede pişip bir hamle az beklerdi. Toplam süre aynı kaldığı için sayaçlar geçerli, yalnız bekleme payı uzar.
+  function guncelle(s) { if (s && s.v === 2) { s.v = 3; s.alma++; } return s && s.v === 3 ? s : null; }
+  // ---- Bildirimle geri çağırma: sunucu yok, yalnız telefonda zamanlanan hatırlatma. m.bil: 1 açık, 0 kapalı, yoksa henüz sorulmadı ----
+  // Yarın 19:00 görev hatırlatması; günün tepsisi serisi (m.gs) 2+ ve bugün oynandıysa (m.gt) onun yerine 20:30 seri hatırlatması; 3. gün 19:00 tek "özledik". Günde en çok bir, 22:00-09:00 arası hiç.
+  const BILDIRIM = { gorev: [19, 0], seri: [20, 30], ozledik: [19, 0] }, tarihNo = ms => { const d = new Date(ms); return String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); };
+  function bildirimPlan(m, simdi) {
+    if (m.bil !== 1) return [];
+    const an = (gun, tur) => { const d = new Date(simdi); d.setDate(d.getDate() + gun); d.setHours(...BILDIRIM[tur], 0, 0); return d.getTime(); }, seri = m.gs >= 2 && m.gt === tarihNo(simdi);
+    return [seri ? { id: 102, at: an(1, 'seri'), tur: 'seri', n: m.gs } : { id: 101, at: an(1, 'gorev'), tur: 'gorev' }, { id: 103, at: an(3, 'ozledik'), tur: 'ozledik' }]
+      .filter(q => { const h = new Date(q.at).getHours(); return q.at > simdi && h >= 9 && h < 22; });
+  }
+  // İzin kartı: ilk kez, "şimdi değil" denirse 7 gün sonra bir kez daha. m.bilS: kaç kez soruldu, m.bilT: son sorulduğu an
+  const bildirimSor = (m, simdi) => m.bil == null && (!m.bilS || m.bilS === 1 && simdi - m.bilT >= 7 * 864e5);
+  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, BILDIRIM, bildirimPlan, bildirimSor };
   if (typeof module !== 'undefined') module.exports = api; else root.Motor = api;
 })(this);

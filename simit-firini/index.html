@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Simit Fırını: blok bulmaca oyunu, tarayıcıda oyna</title>
-<meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes for two moves, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
+<meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes in one move, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#117a80">
-<link rel="stylesheet" href="fonts/baloo.css?v=fcba1fb3ed">
+<link rel="stylesheet" href="fonts/baloo.css?v=7effa5b392">
 <style>
 :root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .yil svg{width:68px;height:68px}.yil svg.v{animation:gel .5s backwards cubic-bezier(.2,1.8,.4,1)}
 .yil svg:nth-child(2){margin-top:-10px;animation-delay:.18s}.yil svg:nth-child(3){animation-delay:.36s}
 .cub{height:20px;border-radius:10px;background:#dfbd7e;box-shadow:inset 0 2px 3px #6b3a1050;overflow:hidden;margin:4px 0 12px}.cub i{display:block;height:100%;background:linear-gradient(#ffc258,#e8811a);box-shadow:inset 0 2px 0 #ffffff70;border-radius:10px}
-.ayar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ayar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .kural{text-align:left;padding:0;margin:8px 0 16px;list-style:none;display:grid;gap:10px}
 .kural li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.kural canvas{position:static;width:44px;height:44px}
 @media(max-width:380px){.hap:has(+#sip:not([hidden])) #seri{display:none}}
@@ -116,7 +116,14 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 .kart .pn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px}.kart .kc{font-size:14px;margin:4px 0 0}.kart .ser{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:3px 6px;font-size:14px;margin:8px 0 2px}.ser i{width:11px;height:11px;border-radius:50%;background:#dfbd7e}.ser i.on{background:#e8811a;box-shadow:0 0 0 2px #ffd75e}
 .iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-height:700px){.kart{padding-top:16px;padding-bottom:14px}.kart h2{font-size:29px}.ayar,.uclu,.gucler{gap:7px;margin-top:8px}.ayar .yan{min-height:44px}.kart .uclu .yan{min-height:60px}.u canvas{width:64px;height:64px}.firsat{padding-top:24px}.firsat .u{grid-template-columns:52px 1fr auto}.firsat .u canvas{width:52px;height:52px}.kart.dk{padding:14px 14px 12px}}
+@media(max-width:340px){.kart .ayar .yan{font-size:15px;gap:6px;padding:8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Uyarılar büyük (Begim 27.12) ve komşu fırınla yarış şeridi */
+#ipucu{font-size:21px;font-weight:800;padding:11px 18px;border:3px solid #e88b1a}
+#ipucu.k{font-size:18px;padding:6px 14px}
+#ipucu.uy{background:linear-gradient(#e83a4d,#b3172b);border-color:#fff;color:#fff}
+#yaris{position:fixed;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 8px;padding:3px 10px;border-radius:14px;background:#062f33e6;color:#fff;font-size:13px;line-height:1.15;font-weight:800;pointer-events:none;box-shadow:0 3px 8px #0006}
+#yaris i{height:9px;border-radius:5px;background:#ffffff38;overflow:hidden}#yaris i:before{content:"";display:block;height:100%;width:var(--o,0%);background:#4fdc8a;border-radius:5px;transition:width .3s}#yaris i+b+i:before{background:#ff5d6c}
 </style><meta name="description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Ücretsiz blok bulmaca; üyelik yok, tarayıcıda hemen oyna.">
 <link rel="canonical" href="https://begimb.github.io/simit-firini/">
 <link rel="alternate" hreflang="tr" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="en" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="x-default" href="https://begimb.github.io/simit-firini/">
@@ -135,10 +142,11 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 <div id="cen"></div>
 <div id="ust"><div class="hap"><span id="gun"></span><span id="seri"></span></div><div class="hap" id="sip" hidden><canvas id="sipC" width="96" height="96"></canvas><b id="sipN"></b><span id="sipS" hidden><i></i></span></div><button id="geriB" aria-label="Geri al" disabled><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3 9l5 5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="menuB" aria-label="Menü"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
 <div id="puan"></div><div id="alt"></div><div id="dik"></div>
+<div id="yaris" hidden><b></b><i></i><b></b><i></i></div>
 <div id="ipucu" role="status"></div>
 <div id="perde" role="dialog" aria-modal="true"></div>
-<script src="motor.js?v=fcba1fb3ed"></script>
-<script src="cizim.js?v=fcba1fb3ed"></script>
-<script src="oyun.js?v=fcba1fb3ed"></script>
+<script src="motor.js?v=7effa5b392"></script>
+<script src="cizim.js?v=7effa5b392"></script>
+<script src="oyun.js?v=7effa5b392"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
