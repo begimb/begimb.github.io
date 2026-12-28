@@ -5,22 +5,35 @@
   // ---- Kayıt ----
   const KEY = 'simit1'; let K = {};
   try { K = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  if (typeof K !== 'object' || Array.isArray(K)) K = {}; // bozuk kayıt (yarım yazılmış, elle değiştirilmiş) oyunu açılmaz yapmasın
   K = { gun: 1, seri: 0, rekor: 0, ses: true, vib: true, dil: (navigator.language || 'tr').startsWith('tr') ? 'tr' : 'en', sonsuz: false, ogren: 0, yil: null, gt: '', gs: 0, gy: {}, ist: {}, roz: {}, o: {}, env: {}, sahip: {}, tak: {}, ...K };
+  for (const a of ['gy', 'ist', 'roz', 'o', 'env', 'sahip', 'tak']) if (!K[a] || typeof K[a] !== 'object' || Array.isArray(K[a])) K[a] = {};
+  for (const a of ['gun', 'seri', 'rekor', 'gs']) if (!Number.isFinite(K[a]) || K[a] < 0) K[a] = 0; if (K.gun < 1) K.gun = 1; if (K.dil !== 'en') K.dil = 'tr';
+  { const duz = v => !!v && typeof v === 'object' && !Array.isArray(v), g = K.gv; // görev ve ölçüm alanı da elle bozulmuş olabilir
+    if (g !== undefined && !(duz(g) && duz(g.say) && duz(g.al) && g.g >= 1)) delete K.gv; if (!duz(K.ol)) K.ol = {}; }
+  for (const a of ['yil', 'para']) if (!Number.isFinite(K[a]) || K[a] < 0) K[a] = null;
   if (K.yil == null) K.yil = (K.gun - 1) * 2;
   if (K.para == null) K.para = 50 + K.yil * 10; // dükkândan önceki kayıt: toplanan yıldızların karşılığı + hoş geldin parası
   // Uygulamada telefonun özelliklerine Capacitor köprüsüyle ulaşılır; tarayıcıda null döner.
   const yerel = (eklenti, is, veri) => { const C = window.Capacitor; return C?.isNativePlatform?.() && C.nativePromise ? C.nativePromise(eklenti, is, veri) : null; };
-  let yedekT = 0;
+  // Uzaktan ayar (Motor.ayarla, www/ayar.json): açılışta saklı ayarla çalışılır; dosya arka planda bir SONRAKİ açılış için tazelenir, oyun ortasında kural değişmez
+  const AYAR_K = 'simit_ayar', AYAR_ADRES = 'https://begimb.github.io/simit-firini/ayar.json'; let ayarT = 0;
+  try { const q = JSON.parse(localStorage.getItem(AYAR_K)); if (q) { ayarT = +q.t || 0; M.ayarla(q.a); } } catch (e) {}
+  function ayarTazele() {
+    const uygulama = !!window.Capacitor?.isNativePlatform?.(), gecen = Date.now() - ayarT;
+    if (!window.fetch || !uygulama && !/^https?:$/.test(location.protocol) || gecen >= 0 && gecen < 6 * 36e5) return; // 6 saatte bir
+    fetch(uygulama ? AYAR_ADRES : 'ayar.json', { cache: 'no-cache', credentials: 'omit', referrerPolicy: 'no-referrer' }).then(r => r.ok ? r.text() : '')
+      .then(t => { const a = t && t.length < 4000 && M.ayarDogrula(JSON.parse(t)); if (a) { ayarT = Date.now(); localStorage.setItem(AYAR_K, JSON.stringify({ t: ayarT, a })); } }).catch(() => {});
+  }
+  let yedekT = 0, tasinan = null; // tasinan: içe alınan kayıt; sayfa yenilenene dek eski kayıt onun üstüne yazmasın
   const kaydet = () => {
-    const v = JSON.stringify({ ...K, s }); try { localStorage.setItem(KEY, v); } catch (e) {}
+    const v = tasinan || JSON.stringify({ ...K, s }); try { localStorage.setItem(KEY, v); } catch (e) {}
     clearTimeout(yedekT); yedekT = setTimeout(() => { yerel('Preferences', 'set', { key: KEY, value: v })?.catch(() => {}); bildir(); }, 500);
   };
   // Kimliksiz ölçüm (www/olcum.js): yalnız uygulamada (geliştirme derlemesi değil) ve yayındaki sitede sayar
-  const olcum = (() => {
-    const C = window.Capacitor, var_ = C?.isNativePlatform?.() ? C.DEBUG !== true : location.hostname === 'begimb.github.io'; if (!var_ || !window.fetch) return null;
-    return olcumKur({ oyun: 'simit', h: K.ol = K.ol || {}, sakla: () => kaydet(), gonder: v => fetch('https://dolmus-bulut.nivo-web.workers.dev/v1/olcum', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v) }).then(r => r.ok || r.status === 400) });
-  })();
-  const olcGun = () => s.gun > 0 ? s.gun : s.gun ? 'g' : 's';
+  const olcum = olcumKur.ortam() && !M.kapali('olcum') ? olcumKur({ oyun: 'simit', h: K.ol, sakla: () => kaydet(), gonder: olcumKur.gonder }) : null;
+  if (olcum && !M.kapali('hata')) olcum.hataBagla(); // hata sayacı (www/olcum.js): ölçüm kapalıysa hiçbir şey sayılmaz
+  const olcGun = () => s.gun > 0 ? Math.min(s.gun, 997) : s.gun ? 'g' : 's'; // 998 ve 999 hata sayacına ayrıldı
   // iPhone yer açmak için tarayıcı kaydını silebilir: kayıt yoksa telefondaki yedekten döner
   if (!localStorage.getItem(KEY)) yerel('Preferences', 'get', { key: KEY })?.then(q => { if (q?.value && !(s && s.hamle)) { localStorage.setItem(KEY, q.value); location.reload(); } }).catch(() => {});
   // ---- Diller ----
@@ -36,6 +49,7 @@
       kullanY: { supurge: 'Tepside kömür yok', eldiven: 'Bekleyen hazır sıra yok', altin: 'Altın hamur zaten elinde' }, kullanT: { supurge: 'Kömürler süpürüldü', eldiven: 'Eldiven takıldı, sıralar bekliyor', altin: 'Altın hamur geldi! Yakmadan al' }, stokta: n => 'Sende ' + n + ' tane var', ustaAl: 'Usta çağır',
       gorev: 'Görevler', gorevN: 'Her gün üç yeni görev.', gorevT: 'Görev tamam! Ödülünü al', al: 'Al', alindiG: 'Alındı', gv: { sat: n => n + ' sıra al', cok: n => n + ' kez sıraları birlikte al', sip: n => n + ' sipariş tamamla', alt: n => n + ' altın simit al', gun: n => n + ' tepsi bitir', yanmaz: () => 'Yakmadan tepsi bitir', ates: () => 'Ateşi ×1,2 yap' },
       dnB: 'Seni özledik!', dnS: n => n + ' günlük serin korundu. Bugünün tepsisini kaçırma.',
+      tasi: 'İlerlemeyi taşı', tasiN: 'Eski telefonda kodu kopyala, yeni telefonda yapıştır.', tasiK: 'Kodu kopyala', tasiY: 'Kod yapıştır', tasiOk: 'Kod kopyalandı', tasiSec: 'Kodu seçip kopyala', tasiU: 'Bu telefondaki ilerlemenin yerine geçer.', tasiYuk: 'Yükle', tasiKotu: 'Kod geçersiz. Tamamını yapıştır.', tasiYok: 'Kod üretilemedi. Oyunu kapatıp yeniden aç.', pencere: 'Pencere', tasiE: 'Kod',
       olc: 'Anonim ölçüm', bil: 'Bildirim', bilB: 'Haber verelim mi?', bilN: 'Görevlerin hazır olunca haber verelim mi? Günde en çok bir bildirim.', evet: 'Evet', simdiD: 'Şimdi değil', bilY: 'Telefon ayarından izin ver', bm: { gorev: () => 'Fırın sıcak! Bugünün üç görevi hazır.', seri: n => n + ' günlük serin bitmesin. Günün tepsisi hazır.', ozledik: () => 'Simitler seni özledi. Yeni görevler hazır.' },
       yol: 'Ödül yolu', yolN: n => 'Yıldızın: ' + n + '. Topladıkça ödül açılır.', yildiz: n => n + ' yıldız', artT: n => 'Artanlar paraya döndü: +' + n, seriK: ['Bir gün daha kazan: altın hamur', 'Seri ödülü: altın hamur', 'Altın hamur, 2 geri alma', 'Altın hamur, 2 geri alma, az kömür'],
       kural: ['Hamurları koy. Dolan satır ya da sütun 1 hamlede pişer.', 'Pişince dokun ve al. Çok beklersen yanar.', 'Yan yana sıralar birlikte çıkar, puan katlanır. Ara vermeden alırsan ateş büyür.', 'Yanan sıradan kömür kalır, yer kaplar.', 'Müşterinin sabrı sınırlı. Siparişi yetişmezse gider, ateşin söner.'] },
@@ -50,6 +64,7 @@
       kullanY: { supurge: 'No coal on the tray', eldiven: 'No baked row is waiting', altin: 'You already hold a golden dough' }, kullanT: { supurge: 'Coal swept away', eldiven: 'Mitt on, rows will wait', altin: 'Golden dough! Don’t let it burn' }, stokta: n => 'You have ' + n, ustaAl: 'Call the baker',
       gorev: 'Tasks', gorevN: 'Three new tasks every day.', gorevT: 'Task done! Claim your reward', al: 'Claim', alindiG: 'Claimed', gv: { sat: n => 'Take ' + n + ' rows', cok: n => 'Take rows together ' + n + ' times', sip: n => 'Complete ' + n + ' orders', alt: n => 'Take ' + n + ' golden simits', gun: n => 'Finish ' + n + (n === 1 ? ' tray' : ' trays'), yanmaz: () => 'Finish a tray with no burns', ates: () => 'Grow the fire to ×1.2' },
       dnB: 'We missed you!', dnS: n => 'Your ' + n + '-day streak is safe. Don’t miss today’s tray.',
+      tasi: 'Move progress', tasiN: 'Copy the code on your old phone, paste it on the new one.', tasiK: 'Copy code', tasiY: 'Paste code', tasiOk: 'Code copied', tasiSec: 'Select and copy the code', tasiU: 'This replaces the progress on this phone.', tasiYuk: 'Load', tasiKotu: 'Code not valid. Paste all of it.', tasiYok: 'Couldn’t make the code. Close the game and open it again.', pencere: 'Dialog', tasiE: 'Code',
       olc: 'Anonymous stats', bil: 'Alerts', bilB: 'Remind you?', bilN: 'Want a reminder when your tasks are ready? One a day at most.', evet: 'Yes', simdiD: 'Not now', bilY: 'Allow it in phone settings', bm: { gorev: () => 'The oven is hot! Today’s three tasks are ready.', seri: n => 'Keep your ' + n + '-day streak. Today’s tray is ready.', ozledik: () => 'The bakery misses you. New tasks are ready.' },
       yol: 'Reward path', yolN: n => 'Your stars: ' + n + '. Collect more to unlock rewards.', yildiz: n => n + (n === 1 ? ' star' : ' stars'), artT: n => 'Leftovers turned into coins: +' + n, seriK: ['Win one more day: golden dough', 'Streak reward: golden dough', 'Golden dough, 2 undos', 'Golden dough, 2 undos, less coal'],
       kural: ['Place dough. A full row or column bakes in 1 move.', 'Tap it once baked. Wait too long and it burns.', 'Touching rows come out together and multiply points. Keep taking rows to grow the fire.', 'A burnt row leaves coal that takes up space.', 'Customers only wait so long. Miss an order and your fire goes out.'] }
@@ -69,6 +84,12 @@
   function bilSor(sonra) {
     if (!uyg() || !M.bildirimSor(K, Date.now())) return sonra(); const T = L(), gec_ = () => { K.bilS = (K.bilS || 0) + 1; K.bilT = Date.now(); kaydet(); sonra(); };
     perde(`<h2>${T.bilB}</h2><p>${T.bilN}</p><div class="d"><button id="bilE" class="ana">${T.evet}</button><button id="bilH" class="yan">${T.simdiD}</button></div>`, { bilE: () => { bilIzin(); gec_(); }, bilH: gec_ }, gec_);
+  }
+  // ---- Mağaza puanı: yalnız uygulamada, kendi kartımız yok; sistemin puan penceresi istenir (gösterip göstermemeye sistem karar verir). Kural: Motor.puanSor ----
+  // Bildirim izin kartı o an çıkacaksa istenmez: ikisi aynı anda çıkmaz
+  function puanBak() {
+    const z = Date.now(); if (!uyg() || M.bildirimSor(K, z) || !M.puanSor(K, z, s)) return;
+    M.puanSoruldu(K, z); kaydet(); yerel('InAppReview', 'requestReview', {})?.catch(() => {});
   }
   // ---- Ses ve titreşim ----
   let ac;
@@ -97,7 +118,11 @@
   const temaBul = g => g > 0 ? Math.floor((g - 1) / 5) % 4 : g ? 1 : 2; // her 5 günde günün saati değişir
   let kay = 0, dondur = 0, gercek = 0; // kısa duraklama (hit-stop): oyun saati durur, gerçek saat akar
   const simdi = () => performance.now() - kay, dur = ms => { if (!az) dondur = Math.max(dondur, ms); }, yay = q => q >= 1 ? 1 : 1 - Math.pow(2, -9 * q) * Math.cos(q * 11);
-  let yavas = 0, kareS = 0, kareN = 0, amb = false; // telefon yetişemezse önce gölgeler ve çözünürlük düşer
+  // Yavaş telefon iki yerde anlaşılır: (1) açılışta ilk 17 hamur görselinin hazırlanması YAVAS_MS'ten uzun sürerse oyun gölgesiz ve en çok 2 piksel oranıyla başlar: ilk saniyeler takılmaz,
+  // sonradan çözünürlük değişip ekran donmaz (ölçüm, 4x yavaş işlemci: hızlıda ~35 ms, 2x ~70, 3x ~108, 4x ~140). (2) Oyun sırasında 45 karenin ortalaması 27 ms'yi geçerse 2'ye, orada da 33 ms'yi (saniyede 30 kare altı) geçerse 1,5'e düşer; görseller yalnız çözünürlük gerçekten değişiyorsa yeniden hazırlanır (oranı 2 olan telefonda ilk adım yalnız gölgeyi kapatır, ekran donmaz).
+  // Açılışın ilk 1,5 saniyesi (giriş hareketi, ısınma) kare ölçümüne katılmaz; açılışta düşürüldüyse 4 saniyesi. Ölçüm: node scripts/kare_olc.mjs
+  const YAVAS_MS = 90; let olcBas = performance.now() + 1500;
+  let ilkBoy = true, yavas = 0, kareS = 0, kareN = 0, amb = false; // telefon yetişemezse önce gölgeler ve çözünürlük düşer
   let sprite = {}, arka, cen = 0, guv = 0; // cen, guv: üst ve alt güvenli alan
 
   // ---- Çizim yardımcıları ----
@@ -114,7 +139,8 @@
     $('ust').style.width = G + 'px';
     const kisa = arH < 110; $('puan').style.fontSize = kisa ? '16px' : ''; $('puan').style.top = arY + arH * .757 - (kisa ? 10 : 13) + 'px';
     $('yaris').style.top = arY - 2 + 'px'; $('yaris').style.width = arabaW() + 'px'; $('ipucu').classList.toggle('k', kisa); $('ipucu').style.top = arY + Math.max(arH * .5, 60) + 'px'; $('ipucu').style.maxWidth = (kisa ? G - 16 : arabaW() - 12) + 'px'; // balon arabanın üstünde kalır: altındaki şerit sütun saatleri ve kalan hamle alevinindir
-    const a = Math.round(hc * dpr), al = takili('araba'); Cizim.sec({ simit: takili('simit') }); sprite = {}; for (let t = 1; t < 6; t++) for (let p = 0; p < 2; p++) sprite[t + '' + p] = Cizim.kare(a, t, p); for (let t = 1; t < 6; t++) sprite[t + 'y'] = Cizim.pisen(a, t); sprite.k = Cizim.kare(a, 1, 2); sprite.a = Cizim.altinKare(a);
+    const t0 = performance.now(), a = Math.round(hc * dpr), al = takili('araba'); Cizim.sec({ simit: takili('simit') }); sprite = {}; for (let t = 1; t < 6; t++) for (let p = 0; p < 2; p++) sprite[t + '' + p] = Cizim.kare(a, t, p); for (let t = 1; t < 6; t++) sprite[t + 'y'] = Cizim.pisen(a, t); sprite.k = Cizim.kare(a, 1, 2); sprite.a = Cizim.altinKare(a);
+    if (ilkBoy) { ilkBoy = false; if (performance.now() - t0 > YAVAS_MS) { yavas = 1; olcBas += 2500; if (dpr > 2) return boyutla(); } } // yavaş telefon: sahne çizilmeden gölgeler kapanır, 2'den büyük piksel oranı 2'ye iner
     sprite.sm = simit(); sprite.araba = Cizim.araba(arabaW(), arH, dpr, al); sprite.boya = al + takili('simit'); { const t = sprite.teh = tuval(64, 64), g = t.getContext('2d'); g.fillStyle = Cizim.isik(g, 32, 32, 45, '#ff200000', '#ff200000', '#ff2000d0'); g.fillRect(0, 0, 64, 64); } sprite.teker = Cizim.teker(arH * .13, dpr); sprite.buhar = Cizim.leke(255, 255, 255); sprite.kor = Cizim.leke(255, 130, 30); sprite.duman = Cizim.leke(50, 40, 38); sprite.golge = Cizim.leke(0, 0, 0);
     arka = Cizim.sahne({ W, H, G, B, N, hc, bx, by, elY, sbx, dpr, alt: H - guv, tema }); ciz();
   }
@@ -227,7 +253,7 @@
   // ---- Dükkân süsleri: toplanan yıldızla sırayla açılır, sahnede kalır ----
   const SUS = M.YOL.filter(q => q.sus != null).map(q => q.y), susVar = i => K.yil >= SUS[i];
   // Takılı görünüm: seçilmemişse varsayılan (42 yıldızdan sonra araba kendiliğinden altın)
-  const takili = k => K.tak[k] || { araba: susVar(5) ? 'altinA' : 'kirmizi', simit: 'susam', sapka: 'kep' }[k];
+  const takili = k => M.gorunumVar(k, K.tak[k]) ? K.tak[k] : { araba: susVar(5) ? 'altinA' : 'kirmizi', simit: 'susam', sapka: 'kep' }[k]; // bilinmeyen ad (bozuk kayıt) varsayılana düşer
   function susCiz(c, i, X, Y, b, z = 0) { // (X, Y) alt orta nokta, b boy, z zaman (0: durur)
     c.save(); c.translate(X, Y); c.scale(b / 60, b / 60); const sal = z ? Math.sin(z / 700 + i) : 0;
     if (i === 0) { c.translate(0, -60); c.rotate(sal * .16); c.translate(0, 60); } if (i === 1) c.transform(1, 0, -sal * .05, 1, 0, 0);
@@ -296,7 +322,7 @@
   function dong(z) {
     { const g = performance.now(); if (dondur > 0) { const d = Math.min(dondur, Math.max(0, g - gercek)); dondur -= d; kay += d; } gercek = g; z = simdi(); }
     if (z > tikT && tehlike()) { tikT = z + 640; cal('tik'); }
-    if (!amb && z - son < 250) { kareS += z - son; if (++kareN === 45) { if (kareS / 45 > 27 && yavas < 2) { yavas++; boyutla(); } kareS = kareN = 0; } } amb = false;
+    if (!amb && z - son < 250 && z > olcBas) { kareS += z - son; if (++kareN === 45) { if (kareS / 45 > (yavas ? 33 : 27) && yavas < 2) { if ([3, 2, 1.5][++yavas] < dpr) boyutla(); } kareS = kareN = 0; } } amb = false;
     const dt = Math.min(.05, Math.max(0, (z - son) / 1000)); son = z; sars = Math.max(0, sars - dt * 22); flas = Math.max(0, flas - dt * 1.6); vur = Math.max(0, vur - dt * 4);
     const arO = arX; arX += (arHedef - arX) * Math.min(1, dt * (arHedef ? 3 : 5)); if (Math.abs(arHedef - arX) < .5) arX = arHedef; arHiz = dt ? (arX - arO) / dt : 0; arZh -= (arZ * 260 + arZh * 14) * dt; arZ = Math.max(-6, Math.min(16, arZ + arZh * dt)); if (Math.abs(arZ) + Math.abs(arZh) < .3) arZ = arZh = 0;
     $('puan').style.transform = `translate(calc(-50% + ${arX.toFixed(1)}px), ${-arZ.toFixed(1)}px)`;
@@ -431,7 +457,7 @@
     if (gun && s.alma < 4 && !K.hizli) { K.hizli = 1; ipucu(L().hizli, 3500); } else if (s.zor) ipucu(L().zor); kaydet(); kipir(600); }
   // ---- Pencereler ----
   let kapat = null; // Esc, geri tuşu ve boşluğa dokunma bunu çalıştırır; zorunlu pencerelerde boş
-  const perde = (h, bag, kap = null) => { const p = $('perde'); kapat = kap; p.innerHTML = `<div class="kart">${h}</div>`; p.classList.add('a'); for (const i in bag) $(i).onclick = bag[i]; const f = p.querySelector('.ana'); f && f.focus({ preventScroll: true }); };
+  const perde = (h, bag, kap = null) => { const p = $('perde'); kapat = kap; p.innerHTML = `<div class="kart">${h}</div>`; p.classList.add('a'); { const b = p.querySelector('h2'); if (b) { b.id = 'perdeB'; p.removeAttribute('aria-label'); p.setAttribute('aria-labelledby', 'perdeB'); } else { p.removeAttribute('aria-labelledby'); p.setAttribute('aria-label', L().pencere); } } /* pencerenin adı: kartın başlığı */ for (const i in bag) $(i).onclick = bag[i]; const f = p.querySelector('.ana'); f && f.focus({ preventScroll: true }); };
   const perdeKapat = () => { kipir(); kapat = null; $('perde').classList.remove('a', 'cam'); $('perde').innerHTML = ''; };
   const YIL = v => `<svg class="${v ? 'v' : ''}" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7 .8-5.200 4.900 1.400 7L12 17.800 5.800 21.300l1.400-7L2 9.400l7-.8z" fill="${v ? '#ffc83d' : '#ead2a2'}" stroke="${v ? '#dd9a10' : '#d9bd86'}" stroke-width="1.200" stroke-linejoin="round"/></svg>`;
   function kazandi() {
@@ -440,7 +466,7 @@
     const yeniS = SUS.findIndex(v => once < v && K.yil >= v), sira = SUS.findIndex(v => K.yil < v), i = yeniS >= 0 ? yeniS : sira, bas = sira > 0 ? SUS[sira - 1] : 0, gtVar = !gunluk && K.gt !== bugun() && K.gun > 3;
     const sus = i < 0 ? '' : yeniS >= 0 ? `<div class="sus"><canvas id="susC" width="330" height="330"></canvas><p><b>${T.yeniSus}</b><br>${T.sus[i]}</p></div>` : `<div class="sus k"><canvas id="susC" width="330" height="330"></canvas><div><span>${T.sonSus}: ${T.sus[i]}</span><div class="cub"><i style="width:${Math.round(100 * (K.yil - bas) / (SUS[i] - bas))}%"></i></div></div></div>`; if (!s.kutlandi) { s.kutlandi = 1; cal('kazan'); } baslik(); kaydet();
     const kon = az ? '' : `<div class="kon">${Array.from({ length: 42 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${['#ffc83d', '#d3263a', '#fff3d9', '#37b98a', '#3a9fe0', '#ee6b9f'][i % 6]};animation-delay:${Math.random() * 1.6}s;animation-duration:${2.2 + Math.random() * 1.8}s;--k:${Math.random() * 160 - 80}px"></i>`).join('')}</div>`;
-    perde(`${kon}<div class="yil isin">${[1, 2, 3].map(i => YIL(i <= y)).join('')}</div><h2>${T.kaz[Math.abs(s.gun) % 3]}</h2>${M.komsu_yarisi(s) ? `<p><b>🏁 ${M.komsu_yarisi(s).bitti ? T.yarK : T.yarW}</b></p>` : ''}<p class="pn"><span id="sayan">${T.puan(bin(s.puan))}</span> <span class="kasa" id="kasa" aria-label="${T.para(s.kz || 0)}">${PARA}<b>+${bin(s.kz || 0)}</b></span></p>${s.art?.para ? `<p class="kc">${T.artT(s.art.para)}</p>` : ''}${gunluk || K.seri < 2 ? '' : `<p class="ser"><b>${T.seri(K.seri)}</b>${[2, 4, 6].map(n => `<i class="${K.seri >= n ? 'on' : ''}"></i>`).join('')}<span>${T.seriK[M.seriKat(K.seri)]}</span></p>`}${gunluk ? `<p>${T.gtS(K.gs)}. ${T.yarin}</p>` : y < 3 ? `<p>${T.yil(s.zincir >= M.zincirHedef(s.gun), M.zincirHedef(s.gun))}</p>` : ''}${s.yeniRoz?.length ? `<p><b>${T.yeniRoz(s.yeniRoz.join(', '))}</b></p>` : ''}${sus}<div class="d"><button id="ileri" class="ana">${T.sonra(K.gun)}</button>${gtVar ? `<button id="gunl" class="yan">${T.gtO}</button>` : ''}<div class="iki"><button id="dkB" class="yan">${SIM.dkB}<span>${T.dk}</span></button><button id="pay" class="yan">${T.paylas}</button></div></div>`, { ileri: () => bilSor(() => gec(K.gun)), pay: () => paylas(kazandi), dkB: () => dukkan(kazandi), ...(gtVar ? { gunl: () => gec(-1) } : {}) });
+    perde(`${kon}<div class="yil isin">${[1, 2, 3].map(i => YIL(i <= y)).join('')}</div><h2>${T.kaz[Math.abs(s.gun) % 3]}</h2>${M.komsu_yarisi(s) ? `<p><b>🏁 ${M.komsu_yarisi(s).bitti ? T.yarK : T.yarW}</b></p>` : ''}<p class="pn"><span id="sayan">${T.puan(bin(s.puan))}</span> <span class="kasa" id="kasa" aria-label="${T.para(s.kz || 0)}">${PARA}<b>+${bin(s.kz || 0)}</b></span></p>${s.art?.para ? `<p class="kc">${T.artT(s.art.para)}</p>` : ''}${gunluk || K.seri < 2 ? '' : `<p class="ser"><b>${T.seri(K.seri)}</b>${[2, 4, 6].map(n => `<i class="${K.seri >= n ? 'on' : ''}"></i>`).join('')}<span>${T.seriK[M.seriKat(K.seri)]}</span></p>`}${gunluk ? `<p>${T.gtS(K.gs)}. ${T.yarin}</p>` : y < 3 ? `<p>${T.yil(s.zincir >= M.zincirHedef(s.gun), M.zincirHedef(s.gun))}</p>` : ''}${s.yeniRoz?.length ? `<p><b>${T.yeniRoz(s.yeniRoz.join(', '))}</b></p>` : ''}${sus}<div class="d"><button id="ileri" class="ana">${T.sonra(K.gun)}</button>${gtVar ? `<button id="gunl" class="yan">${T.gtO}</button>` : ''}<div class="iki"><button id="dkB" class="yan">${SIM.dkB}<span>${T.dk}</span></button><button id="pay" class="yan">${T.paylas}</button></div></div>`, { ileri: () => { puanBak(); bilSor(() => gec(K.gun)); }, pay: () => paylas(kazandi), dkB: () => dukkan(kazandi), ...(gtVar ? { gunl: () => gec(-1) } : {}) });
     if (!az) { const t0 = simdi(), e = $('sayan'), n = s.puan, say_ = () => { if (!e.isConnected) return; const q = Math.min(1, (simdi() - t0) / 900); e.textContent = T.puan(bin(n * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(say_); }; say_(); if (s.kz && !s.kzG) { s.kzG = 1; const k = $('kasa').lastChild; k.textContent = '+0'; setTimeout(() => { if (!k.isConnected) return; ucur($('perde').querySelector('.yil'), $('kasa'), Math.min(10, 3 + (s.kz >> 4))); sayac(k, 0, s.kz, 800, n => '+' + bin(n)); tetik($('kasa'), 't'); }, 950); } }
     if (i >= 0) susCiz($('susC').getContext('2d'), i, 165, 312, 290);
     for (let i = 0; i < 6; i++) sac(W * (.1 + i * .16), arY + arH, 14, ['#ffc83d', '#d3263a', '#fff', '#4fc79a'], 260); kipir(1500);
@@ -471,7 +497,7 @@
   }
   function rozetler() {
     const T = L(), h = ROZ.map(([k, n], i) => { const v = Math.min(n, K.ist[k] || 0), var_ = K.roz[i]; return `<div class="${var_ ? 'var' : ''}"><canvas width="132" height="132"></canvas><b>${T.rozet[i]}</b><small>${T.rozetN[i](n)}${var_ ? '' : `<span class="cub"><i style="width:${Math.round(100 * v / n)}%"></i></span>${v}/${n}`}</small></div>`; }).join('');
-    perde(`<h2>${T.roz}</h2><div class="izgara rz">${h}</div><div class="d"><button id="tam" class="ana">${T.tamam}</button></div>`, { tam: menu }, menu);
+    perde(`<h2>${T.roz}</h2><div class="izgara rz" tabindex="0" role="group" aria-labelledby="perdeB">${h}</div><div class="d"><button id="tam" class="ana">${T.tamam}</button></div>`, { tam: menu }, menu);
     $('perde').querySelectorAll('.rz canvas').forEach((c, i) => c.getContext('2d').drawImage(sprite[ROZ[i][2]], 0, 0, 132, 132));
   }
   // ---- Paylaşma görseli: telefonda çizilir, sunucuya gitmez ----
@@ -518,21 +544,37 @@
     ylB: '<path d="M5 19c4-1 2-5 6-6s4-2 5-5" stroke-dasharray="1 3.500"/><circle cx="5" cy="19" r="2.200" fill="#e2384a"/><path d="M17.500 1.500l1.400 3 3.300.4-2.400 2.300.6 3.300-2.900-1.600-2.900 1.600.6-3.300-2.400-2.300 3.300-.4z" fill="#ffc83d"/>',
     bilB: '<path d="M6 16.500V11a6 6 0 0112 0v5.500l1.500 2h-15z" fill="#ffc83d"/><path d="M10 21a2 2 0 004 0M12 3v2"/>',
     dilB: '<circle cx="12" cy="12" r="9" fill="#86cdf8"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>',
+    tasiB: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.500" fill="#86cdf8"/><path d="M9.500 12h5M12.500 9.500l2.500 2.500-2.500 2.500"/>',
   }).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
   function menu() {
     const T = L();
     const B = (id, m, k = '') => `<button id="${id}" class="yan" ${k}>${SIM[id] || ''}<span>${m}</span></button>`, gtBit = K.gt === bugun(), guc = KUL.filter(id => K.env[id] > 0), gb = M.gorevBak(K, bugun()).filter(q => q.v >= q.n && !q.al).length, fv = K.fg !== bugun() && K.para >= M.fiyat(M.firsat(bugun(), K), bugun(), K);
-    perde(`<h2>${T.menu}</h2><div class="d"><button id="devam" class="ana">${T.devam}</button></div>${guc.length ? `<div class="gucler">${guc.map(id => `<button class="yan" data-kul="${id}" ${gucOlur(id) ? '' : 'disabled'} aria-label="${T.urun[id][0]}: ${T.kullan}"><canvas width="88" height="88"></canvas><span>${T.urun[id][0]}<small>×${K.env[id]}</small></span></button>`).join('')}</div>` : ''}<div class="uclu">${B('dkB', T.dk + `<small>${bin(K.para)}</small>`, fv ? 'data-n="%"' : '')}${B('gvB', T.gorev, `data-n="${gb || ''}"`)}${B('ylB', T.yol, `data-n="${M.yolBekleyen(K) || ''}"`)}</div><div class="ayar">${B('gnl', T.gunler)}${B('rozB', `${T.roz} ${Object.keys(K.roz).length}/${ROZ.length}`)}${s.gun < 0 ? B('gunA', T.gunA) : B('gtB', gtBit ? T.gtB : T.gt, gtBit ? 'disabled' : '')}${s.gun ? B('mod', T.sonsuzA) : B('gunA', T.gunA)}${B('bas', T.bastan)}${B('nas', T.nasil)}${B('sesB', `${T.ses}: ${K.ses ? T.ac : T.kap}`)}${B('vibB', `${T.vib}: ${K.vib ? T.ac : T.kap}`)}</div><div class="ayar">${uyg() ? B('bilB', `${T.bil}: ${K.bil === 1 ? T.ac : T.kap}${bilRed ? `<small>${T.bilY}</small>` : ''}`, `aria-pressed="${K.bil === 1}"`) : ''}${B('dilB', T.dil)}${olcum ? B('olB', `${T.olc}: ${olcum.acik ? T.ac : T.kap}`, `aria-pressed="${olcum.acik}"`) : ''}</div><p class="giz"><a href="https://begimb.github.io/simit-firini/gizlilik.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Gizlilik' : 'Privacy'}</a> · <a href="https://begimb.github.io/simit-firini/destek.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Destek' : 'Support'}</a></p>`, {
+    perde(`<h2>${T.menu}</h2><div class="d"><button id="devam" class="ana">${T.devam}</button></div>${guc.length ? `<div class="gucler">${guc.map(id => `<button class="yan" data-kul="${id}" ${gucOlur(id) ? '' : 'disabled'}><canvas width="88" height="88"></canvas><span>${T.urun[id][0]}<small>×${K.env[id]}</small><span class="gz">, ${T.kullan}</span></span></button>`).join('')}</div>` : ''}<div class="uclu">${B('dkB', T.dk + `<small>${bin(K.para)}</small>`, fv ? 'data-n="%"' : '')}${B('gvB', T.gorev, `data-n="${gb || ''}"`)}${B('ylB', T.yol, `data-n="${M.yolBekleyen(K) || ''}"`)}</div><div class="ayar">${B('gnl', T.gunler)}${B('rozB', `${T.roz} ${Object.keys(K.roz).length}/${ROZ.length}`)}${s.gun < 0 ? B('gunA', T.gunA) : B('gtB', gtBit ? T.gtB : T.gt, gtBit ? 'disabled' : '')}${s.gun ? B('mod', T.sonsuzA) : B('gunA', T.gunA)}${B('bas', T.bastan)}${B('nas', T.nasil)}${B('sesB', `${T.ses}: ${K.ses ? T.ac : T.kap}`)}${B('vibB', `${T.vib}: ${K.vib ? T.ac : T.kap}`)}</div><div class="ayar">${uyg() ? B('bilB', `${T.bil}: ${K.bil === 1 ? T.ac : T.kap}${bilRed ? `<small>${T.bilY}</small>` : ''}`, `aria-pressed="${K.bil === 1}"`) : ''}${B('dilB', T.dil)}${olcum ? B('olB', `${T.olc}: ${olcum.acik ? T.ac : T.kap}`, `aria-pressed="${olcum.acik}"`) : ''}${M.kapali('tasi') ? '' : B('tasiB', T.tasi)}</div><p class="giz"><a href="https://begimb.github.io/simit-firini/gizlilik.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Gizlilik' : 'Privacy'}</a> · <a href="https://begimb.github.io/simit-firini/destek.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Destek' : 'Support'}</a></p>`, {
       devam: perdeKapat, dkB: () => dukkan(), gvB: gorevEkr, ylB: yolEkr, gnl: gunler, rozB: rozetler, ...(s.gun < 0 ? {} : { gtB: () => gec(-1) }), ...(s.gun ? { mod: () => gec(0) } : {}), ...(s.gun > 0 ? {} : { gunA: () => gec(K.gun) }), bas: emin, nas: nasil,
       sesB: () => { K.ses = !K.ses; kaydet(); cal('tut'); menu(); }, vibB: () => { K.vib = !K.vib; kaydet(); cal('koy'); menu(); }, dilB: () => { K.dil = K.dil === 'tr' ? 'en' : 'tr'; baslik(); kaydet(); menu(); ogret(); },
-      ...(olcum ? { olB: () => { olcum.cevir(); cal('tut'); menu(); } } : {}),
+      ...(olcum ? { olB: () => { olcum.cevir(); cal('tut'); menu(); } } : {}), ...(M.kapali('tasi') ? {} : { tasiB: () => tasi() }),
       ...(uyg() ? { bilB: () => { const ac = () => { cal('tut'); if ($('bilB')) menu(); }; if (K.bil === 1) { K.bil = 0; bilRed = false; kaydet(); bildir(); ac(); } else bilIzin().then(ac); } } : {})
     }, perdeKapat);
     $('perde').querySelectorAll('[data-kul]').forEach(b => { Cizim.esya(b.firstChild.getContext('2d'), b.dataset.kul, 88); b.onclick = () => gucKullan(b.dataset.kul); });
   }
+  // ---- İlerlemeyi taşı: kayıt metin koduna döner, yeni telefonda yapıştırılır (Motor.kayitKod / kayitCoz). Sunucu yok; kod panoya ya da ekrana yazılır ----
+  const tasiAlan = (deger, salt) => `<textarea id="tsA" rows="4" aria-label="${L().tasiE}" autocapitalize="off" autocomplete="off" spellcheck="false" ${salt ? 'readonly' : ''}>${deger}</textarea>`; // deger yalnız kayitKod çıktısıdır: [A-Za-z0-9._-]
+  function tasi(not = '') {
+    const T = L(), kod = M.kayitKod(K); if (!kod && !not) not = T.tasiYok; // kayıt koda dönmüyorsa kopyalanacak bir şey yok
+    perde(`<h2>${T.tasi}</h2><p>${T.tasiN}</p><p id="tsN" role="status" class="kc">${not}</p><div class="d"><button id="tsK" class="ana" ${kod ? '' : 'disabled'}>${T.tasiK}</button><button id="tsY" class="yan">${T.tasiY}</button><button id="tam" class="yan">${T.tamam}</button></div>`, {
+      tsK: () => { if (!kod) return; cal('tut'); (navigator.clipboard?.writeText ? navigator.clipboard.writeText(kod) : Promise.reject()).then(() => tasi(T.tasiOk), () => { perde(`<h2>${T.tasi}</h2><p>${T.tasiSec}</p>${tasiAlan(kod, 1)}<div class="d"><button id="tam" class="ana">${T.tamam}</button></div>`, { tam: () => tasi() }, tasi); $('tsA').select(); }); },
+      tsY: () => { perde(`<h2>${T.tasiY}</h2><p>${T.tasiU}</p>${tasiAlan('')}<p id="tsN" role="status" class="kc"></p><div class="d"><button id="tsU" class="ana">${T.tasiYuk}</button><button id="vaz" class="yan">${T.vazgec}</button></div>`, { tsU: () => { const k = M.kayitCoz($('tsA').value); if (k) tasiYukle(k); else { cal('olmaz'); $('tsN').textContent = T.tasiKotu; } }, vaz: () => tasi() }, tasi); $('tsA').focus(); },
+      tam: menu
+    }, menu);
+  }
+  // İçe alınan kayıt bu telefonun kaydının yerine geçer; bildirim izni ve ölçüm durumu telefona aittir, kalır. Yarım tepsi taşınmaz: gün baştan başlar.
+  function tasiYukle(k) {
+    tasinan = JSON.stringify({ ...k, ol: K.ol, bil: K.bil, bilS: K.bilS, bilT: K.bilT, son: Date.now() }); try { localStorage.setItem(KEY, tasinan); } catch (e) {}
+    (yerel('Preferences', 'set', { key: KEY, value: tasinan }) || Promise.resolve()).catch(() => {}).then(() => location.reload());
+  }
   // ---- Dükkân: oyun içi parayla güç, görünüm, paket. Gerçek para yok ----
   const PARA = '<svg class="pr" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12.800" r="10" fill="#b8720a"/><circle cx="12" cy="11.400" r="10" fill="#ffc83d"/><circle cx="12" cy="11.400" r="5" fill="none" stroke="#e08a12" stroke-width="3.200"/><path d="M5.500 7.500a8 8 0 016-4" stroke="#fff6c8" stroke-width="1.600" fill="none" stroke-linecap="round"/></svg>';
-  const KUL = ['supurge', 'eldiven', 'altin'], GOR = { araba: ['kirmizi', 'turkuaz', 'mor', 'altinA'], simit: ['susam', 'corek', 'seker'], sapka: ['kep', 'kasket', 'bandana', 'tac'] }; // KUL: elle kullanılan güçler; geri alma ve usta kendi düğmesinde bekler
+  const KUL = ['supurge', 'eldiven', 'altin'], GOR = M.GORUNUM; // KUL: elle kullanılan güçler; geri alma ve usta kendi düğmesinde bekler
   const tetik = (e, c) => { if (!e) return; e.classList.remove(c); void e.offsetWidth; e.classList.add(c); };
   const kasaH = () => `<span class="kasa" id="kasa" aria-label="${L().para(K.para)}">${PARA}<b>${bin(K.para)}</b></span>`;
   function sayac(e, a, b, ms, f = bin) { const t0 = performance.now(), k = () => { if (!e.isConnected) return; const q = az ? 1 : Math.min(1, (performance.now() - t0) / ms); e.textContent = f(a + (b - a) * (1 - Math.pow(1 - q, 3))); if (q < 1) requestAnimationFrame(k); }; k(); }
@@ -556,7 +598,7 @@
   let dkSek = 0, dkKilit = false;
   function urunKart(id, k) {
     const T = L(), u = M.URUN[id], [ad, ac = ''] = T.urun[id], f = u?.f && M.fiyat(id, bugun(), K), ind = f && f < u.f, stok = K.env[id] || 0, var_ = !u || K.sahip[id];
-    const dug = k === 'guc' || k === 'paket' || !var_ && u.f ? `${stok && KUL.includes(id) && !kilit ? `<button class="yan" data-kul="${id}">${T.kullan}</button>` : ''}<button class="al${K.para < f ? ' yok' : ''}" data-al="${id}" aria-label="${ad}: ${T.para(f)}">${PARA}${ind ? `<s>${u.f}</s>` : ''}${f}</button>`
+    const dug = k === 'guc' || k === 'paket' || !var_ && u.f ? `${stok && KUL.includes(id) && !kilit ? `<button class="yan" data-kul="${id}">${T.kullan}</button>` : ''}<button class="al${K.para < f ? ' yok' : ''}" data-al="${id}"><span class="gz">${ad}: </span>${PARA}${ind ? `<s>${u.f}</s>` : ''}${f}</button>`
       : id === 'altinA' && !susVar(5) ? `<span class="kl">${T.yildizla(SUS[5])}</span>` : !var_ ? `<span class="kl">${T.yolla}</span>` : takili(k) === id ? `<span class="kl on">${T.secili}</span>` : `<button class="yan" data-tak="${id}" data-k="${k}">${T.sec}</button>`;
     return `<div class="u${takili(k) === id ? ' on' : ''}" data-id="${id}">${ind ? '<i class="et ind">%30</i>' : u?.e ? `<i class="et ${u.e}">${T.et[u.e]}</i>` : ''}<canvas width="176" height="176"></canvas>${stok ? `<em>×${stok}</em>` : ''}<b>${ad}</b>${ac ? `<small>${ac}</small>` : ''}<div class="dg">${dug}</div></div>`;
   }
@@ -565,7 +607,7 @@
     const ic = dkSek === 0 ? ids('guc').map(id => urunKart(id, 'guc')).join('') : dkSek === 2 ? ids('paket').map(id => urunKart(id, 'paket')).join('')
       : dkSek === 1 ? Object.keys(GOR).map(k => `<h3>${T.bolum[k]}</h3>` + GOR[k].map(id => urunKart(id, k)).join('')).join('')
       : SUS.map((n, i) => `<div class="u${susVar(i) ? ' on' : ' kilitli'}" data-sus="${i}"><canvas width="176" height="176"></canvas><b>${T.sus[i]}</b><div class="dg"><span class="kl${susVar(i) ? ' on' : ''}">${susVar(i) ? T.acik : T.yildizla(n)}</span></div></div>`).join('');
-    perde(`<div class="dkb"><h2>${T.dk}</h2>${kasaH()}</div><p id="dkN" role="status" class="${not?.[1] ? 'kotu' : ''}">${not?.[0] || ''}</p>${fid ? `<div class="firsat"><span>${T.firsat}</span>${urunKart(fid, M.URUN[fid].k)}</div>` : `<p class="fy">${T.firsatY}</p>`}<div class="sek" role="tablist">${T.sekme.map((m, i) => `<button role="tab" aria-selected="${i === dkSek}" data-sek="${i}">${m}</button>`).join('')}</div><div class="izgara ur">${ic}</div><div class="d"><button id="tam" class="ana">${T.tamam}</button></div>`, { tam: don }, don);
+    perde(`<div class="dkb"><h2>${T.dk}</h2>${kasaH()}</div><p id="dkN" role="status" class="${not?.[1] ? 'kotu' : ''}">${not?.[0] || ''}</p>${fid ? `<div class="firsat"><span>${T.firsat}</span>${urunKart(fid, M.URUN[fid].k)}</div>` : M.kapali('firsat') ? '' : `<p class="fy">${T.firsatY}</p>`}<div class="sek" role="tablist">${T.sekme.map((m, i) => `<button role="tab" aria-selected="${i === dkSek}" data-sek="${i}">${m}</button>`).join('')}</div><div class="izgara ur" tabindex="0" role="group" aria-labelledby="perdeB">${ic}</div><div class="d"><button id="tam" class="ana">${T.tamam}</button></div>`, { tam: don }, don);
     const k = $('perde').firstChild; k.classList.add('dk'); if (eski != null) { k.style.animation = 'none'; k.querySelector('.ur').scrollTop = eski; }
     k.querySelectorAll('.u canvas').forEach(c => { const g = c.getContext('2d'), e = c.parentNode.dataset; e.id ? Cizim.esya(g, e.id, 176) : susCiz(g, +e.sus, 88, 160, 140); });
     k.onclick = e => {
@@ -631,9 +673,10 @@
   bildir();
   // Geri dönüş ödülü: uzun aradan sonra ilk açılışta (ya da öne gelişte) bir kez
   function donusBak() { if ($('perde').classList.contains('a')) return; /* başka kart açıkken ödül sessizce verilmez: sonraki açılışa kalır */ const d = M.donus(K, Date.now()); kaydet(); if (!d) return; const T = L(); cal('tut'); perde(`<h2>${T.dnB}</h2><p class="pn"><span class="kasa">${PARA}<b>+${bin(d.para)}</b></span></p>${d.seri ? `<p>${T.dnS(d.seri)}</p>` : ''}<div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: () => { cal('tut'); perdeKapat(); } }); }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) donusBak(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { M.oynaGun(K, Date.now()); donusBak(); } });
+  ayarTazele(); document.addEventListener('visibilitychange', () => { if (!document.hidden) ayarTazele(); });
   if (olcum) { olcum.ac(); document.addEventListener('visibilitychange', () => document.hidden ? olcum.kapan() : olcum.ac()); }
   { const b = M.bitti(s); if (b) { kilit = true; b === 'kazandi' ? kazandi() : kaybetti(); } }
-  donusBak();
-  window.__sf = { get s() { return s; }, get K() { return K; }, yer: () => ({ bx, by, hc, elY, elX: [0, 1, 2].map(elX), boy: s.el.map(p => p == null ? null : boy(p)) }), get dondur() { return dondur; }, basla, gec, ogrYer, dukkan, gorevEkr, yolEkr, menu, kazandi, kaybetti, payYazi };
+  M.oynaGun(K, Date.now()); donusBak(); // oynanan takvim günü: açılışta ve öne gelişte sayılır, donusBak kaydeder
+  window.__sf = { get s() { return s; }, get K() { return K; }, yer: () => ({ bx, by, hc, elY, elX: [0, 1, 2].map(elX), boy: s.el.map(p => p == null ? null : boy(p)) }), get dondur() { return dondur; }, basla, gec, ogrYer, dukkan, gorevEkr, yolEkr, menu, kazandi, kaybetti, payYazi, tasi };
 }
