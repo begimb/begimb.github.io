@@ -58,13 +58,14 @@
   }
 
   // Gün ayarı: her 5. gün yoğun, ertesi gün rahat. gun=0 sonsuz mod. sabirK: müşteri istediği ürün başına kaç hamle bekler.
+  const Z = { hedef: 100, komur: 0, yardim: 0 }, KAPALI = new Set(), kapali = ad => KAPALI.has(ad);
   function gunAyar(g) {
     if (!g) return { hedef: Infinity, komur: 0, zor: false, siparis: true, altin: true, komurAdet: 3, ...sonsuzAyar(0) };
     if (g < 0) return { hedef: 4900, komur: 10, zor: false, alma: 3, siparis: true, altin: true, yardim: .25, buyuk: 0, komurAdet: 3, sabirK: 2.2 }; // günün tepsisi
     const zor = g % 5 === 0, nefes = g > 5 && g % 5 === 1;
-    let h = g < 3 ? 800 * g - 400 : 2400 + 650 * Math.min(g - 3, 3) + 10 * Math.max(0, Math.min(g, 30) - 6); // 30. günden sonra hedef sabit
+    let h = Z.hedef / 100 * (g < 3 ? 800 * g - 400 : 2400 + 650 * Math.min(g - 3, 3) + 10 * Math.max(0, Math.min(g, 30) - 6)); // 30. günden sonra hedef sabit. Z: uzaktan ayar (dosyanın sonu), varsayılanı hiçbir şeyi değiştirmez
     if (zor) h *= 1.5;
-    return { hedef: Math.round(h / 50) * 50, komur: g < 3 ? 0 : Math.min(8, g + 2) + (zor ? 4 : 0), zor, alma: g < 4 ? 4 : 3, siparis: g >= 3, altin: g >= 7, yardim: g < 3 ? .8 : zor ? .2 : .25, buyuk: g < 8 || nefes ? 0 : Math.min(1, (g - 5) / 12), komurAdet: g < 12 ? 3 : 4, sabirK: Math.max(1.6, 3.2 - g * .08) };
+    return { hedef: Math.round(h / 50) * 50, komur: g < 3 ? 0 : Math.max(0, Math.min(8, g + 2) + (zor ? 4 : 0) + Z.komur), zor, alma: g < 4 ? 4 : 3, siparis: g >= 3, altin: g >= 7, yardim: g < 3 ? .8 : (zor ? .2 : .25) + Z.yardim / 100, buyuk: g < 8 || nefes ? 0 : Math.min(1, (g - 5) / 12), komurAdet: g < 12 ? 3 : 4, sabirK: Math.max(1.6, 3.2 - g * .08) };
   }
   // Sonsuz modda fırın puanla kızışır
   const sonsuzAyar = p => ({ alma: p < 3000 ? 4 : 3, buyuk: p < 2000 ? 0 : Math.min(1, p / 6000), yardim: .4 - .35 * Math.min(1, p / 10000), sabirK: 2 - .8 * Math.min(1, p / 10000) });
@@ -159,8 +160,8 @@
   // Kazanç: biten gün puan/100 + yeni yıldız başına 10; sonsuz mod puan/200; bitmeyen gün ödemez. tekrar: geçilmiş gün yeniden oynanıyorsa yalnız yeni yıldız öder (kolay günle para kasılmasın)
   const kazanc = (s, yy = 0, tekrar = false) => bitti(s) === 'kazandi' ? (tekrar ? 0 : Math.round(s.puan / 100)) + 10 * yy : s.gun ? 0 : Math.round(s.puan / 200);
   // Günün fırsatı: tarihe göre herkese aynı ürün, %30 indirimli, günde bir kez. Paket ve alınmış görünüm fırsat olmaz.
-  function firsat(tarih, m) { const a = Object.keys(URUN).filter(id => URUN[id].f && URUN[id].k !== 'paket'), b = (Math.imul(+tarih | 0, 0x9E3779B1) >>> 8) % a.length; for (let k = 0; k < a.length; k++) { const id = a[(b + k) % a.length]; if (!m.sahip?.[id]) return id; } } // tam listeden seçilir: başka görünüm alınınca günün fırsatı değişmez
-  const fiyat = (id, tarih, m) => m.fg !== tarih && firsat(tarih, m) === id ? Math.round(URUN[id].f * .7 / 5) * 5 : URUN[id].f;
+  function firsat(tarih, m) { if (kapali('firsat')) return; const a = Object.keys(URUN).filter(id => URUN[id].f && URUN[id].k !== 'paket'), b = (Math.imul(+tarih | 0, 0x9E3779B1) >>> 8) % a.length; for (let k = 0; k < a.length; k++) { const id = a[(b + k) % a.length]; if (!m.sahip?.[id]) return id; } } // tam listeden seçilir: başka görünüm alınınca günün fırsatı değişmez
+  const fiyat = (id, tarih, m) => !URUN[id] ? Infinity : m.fg !== tarih && firsat(tarih, m) === id ? Math.round(URUN[id].f * .7 / 5) * 5 : URUN[id].f; // ürün yoksa (fırsat kapalıyken sorulan fırsat fiyatı) hiçbir para yetmez
   function satinAl(m, id, tarih) {
     const u = URUN[id]; m.env = m.env || {}; m.sahip = m.sahip || {}; m.tak = m.tak || {}; if (!u || !u.f || m.sahip[id]) return null;
     const f = fiyat(id, tarih, m); if (!(m.para >= f)) return null; m.para -= f; if (f < u.f) m.fg = tarih;
@@ -191,7 +192,7 @@
   function gorevSay(m, tarih, k, n = 1) { const once = gorevBak(m, tarih); if (n > 0) m.gv.say[k] = (m.gv.say[k] || 0) + n; return gorevBak(m, tarih).flatMap((q, i) => q.v >= q.n && once[i].v < q.n ? [i] : []); }
   function gorevAl(m, i) { const q = m.gv && gorevBak(m, m.gv.t)[i]; if (!q || q.al || q.v < q.n) return 0; m.gv.al[i] = 1; m.para = (m.para || 0) + q.odul; return q.odul; }
   // ---- Seri ödülü: üst üste biten günler tepsiye bedava güçle başlatır. 2: altın hamur, 4: iki geri alma, 6: kömürün yarısı süpürülmüş ----
-  const seriKat = seri => seri >= 6 ? 3 : seri >= 4 ? 2 : seri >= 2 ? 1 : 0;
+  const SERI = [2, 4, 6], seriKat = seri => SERI.filter(n => seri >= n).length;
   const yariSupur = s => [...s.t.keys()].filter(i => s.t[i] === KOMUR).forEach((i, n) => { if (n % 2 === 0) s.t[i] = 0; });
   function seriBasla(s, seri) {
     const k = seriKat(seri); if (k >= 1) s.alt = 0; if (k >= 2) s.geri = 2;
@@ -223,7 +224,7 @@
   // Yarın 19:00 görev hatırlatması; günün tepsisi serisi (m.gs) 2+ ve bugün oynandıysa (m.gt) onun yerine 20:30 seri hatırlatması; 3. gün 19:00 tek "özledik". Günde en çok bir, 22:00-09:00 arası hiç.
   const BILDIRIM = { gorev: [19, 0], seri: [20, 30], ozledik: [19, 0] }, tarihNo = ms => { const d = new Date(ms); return String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); };
   function bildirimPlan(m, simdi) {
-    if (m.bil !== 1) return [];
+    if (m.bil !== 1 || kapali('bildirim')) return [];
     const an = (gun, tur) => { const d = new Date(simdi); d.setDate(d.getDate() + gun); d.setHours(...BILDIRIM[tur], 0, 0); return d.getTime(); }, seri = m.gs >= 2 && m.gt === tarihNo(simdi);
     return [seri ? { id: 102, at: an(1, 'seri'), tur: 'seri', n: m.gs } : { id: 101, at: an(1, 'gorev'), tur: 'gorev' }, { id: 103, at: an(3, 'ozledik'), tur: 'ozledik' }]
       .filter(q => { const h = new Date(q.at).getHours(); return q.at > simdi && h >= 9 && h < 22; });
@@ -234,11 +235,75 @@
   // Ayrılırken canlı olan günün tepsisi serisi (son tepsi, son açılış günü ya da bir önceki gün) kopmasın diye son tepsi dün sayılır.
   const DONUS = { gun: 3, para: 150, ara: 14 };
   function donus(m, simdi) {
-    const eski = m.son || 0; m.son = Math.max(eski, simdi); if (!eski || simdi - eski < DONUS.gun * 864e5 || m.dnT && simdi - m.dnT < DONUS.ara * 864e5) return null;
+    const eski = m.son || 0; m.son = Math.max(eski, simdi); if (kapali('donus') || !eski || simdi - eski < DONUS.gun * 864e5 || m.dnT && simdi - m.dnT < DONUS.ara * 864e5) return null;
     m.dnT = simdi; m.para = (m.para || 0) + DONUS.para; const dun = ms => { const d = new Date(ms); d.setDate(d.getDate() - 1); return tarihNo(d.getTime()); };
     const seri = m.gs > 0 && (m.gt === tarihNo(eski) || m.gt === dun(eski)) ? m.gs : 0; if (seri) m.gt = dun(simdi);
     return { para: DONUS.para, seri };
   }
-  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, BILDIRIM, bildirimPlan, bildirimSor, DONUS, donus };
+  // ---- Mağaza puanı: sistemin kendi puan penceresi yalnız iyi bir andan sonra istenir. m.og: oynanan ayrı takvim günü, m.ogT: son sayılan gün, m.puS: kaç kez istendi, m.puT: son istendiği an ----
+  // İyi an: yildiz yıldızla kazanılan gün; gun. gün geçilmiş, takvim ayrı günde oynanmış. En çok kez kere, aralarında en az ara gün. Kaybedilen ya da bitmemiş günde asla.
+  const PUAN = { yildiz: 3, gun: 5, takvim: 3, kez: 3, ara: 30 };
+  function oynaGun(m, simdi) { const t = tarihNo(simdi); if (!(m.ogT >= t)) { m.ogT = t; m.og = (m.og || 0) + 1; } } // saat geri alınırsa sayı artmaz
+  const puanSor = (m, simdi, s) => !kapali('puan') && !!s && bitti(s) === 'kazandi' && yildiz(s) >= PUAN.yildiz && m.gun > PUAN.gun && (m.og || 0) >= PUAN.takvim && (m.puS || 0) < PUAN.kez && (!m.puT || simdi - m.puT >= PUAN.ara * 864e5);
+  function puanSoruldu(m, simdi) { m.puS = (m.puS || 0) + 1; m.puT = simdi; }
+  // ---- Uzaktan ayar: sitedeki ayar.json sürüm çıkarmadan zorluğu, fiyatı, ödülü, puan isteme eşiğini değiştirir ve bir özelliği acilen kapatır ----
+  // Dosya güvensiz girdidir: yalnız bilinen alanlar, yalnız sınır içindeki tam sayılar alınır; sınır dışı ya da bozuk değer yok sayılır (koddaki değer kalır).
+  // zorluk.hedef: hedef puan yüzdesi; komur: başlangıç kömürüne ek; yardim: sıra tamamlayan hamur olasılığına ek (yüzde puan). gorev: görev ödülü yüzdesi. seri: seri ödülü eşikleri.
+  const AYAR_V = 1, AYAR_KAPALI = ['puan', 'donus', 'firsat', 'bildirim', 'olcum', 'hata', 'tasi'];
+  const AYAR_SINIR = { zorluk: { hedef: [60, 130], komur: [-4, 2], yardim: [-10, 30] }, donus: { gun: [2, 14], para: [0, 500], ara: [7, 60] }, puan: { yildiz: [2, 3], gun: [2, 30], takvim: [1, 14] } };
+  const AYAR_HEDEF = { zorluk: Z, donus: DONUS, puan: PUAN }, sayi = (v, [a, b]) => Number.isSafeInteger(v) && v >= a && v <= b, kendi = (o, k) => !!o && typeof o === 'object' && !Array.isArray(o) && Object.prototype.hasOwnProperty.call(o, k);
+  const AYAR_0 = { fiyat: Object.fromEntries(Object.entries(URUN).filter(q => q[1].f).map(([id, u]) => [id, u.f])), gorev: GOREV.map(q => q[2]), seri: [...SERI], ...Object.fromEntries(Object.entries(AYAR_HEDEF).map(([k, o]) => [k, { ...o }])) };
+  // Temiz ayarı döndürür; dosya nesne değilse ya da sürümü tanınmıyorsa null (eski ayar kalır)
+  function ayarDogrula(ham) {
+    if (!kendi(ham, 'v') || !sayi(ham.v, [1, AYAR_V])) return null;
+    const a = { v: ham.v };
+    for (const [grup, sinir] of Object.entries(AYAR_SINIR)) for (const [k, s] of Object.entries(sinir)) if (kendi(ham[grup], k) && sayi(ham[grup][k], s)) (a[grup] = a[grup] || {})[k] = ham[grup][k];
+    for (const [id, f] of Object.entries(AYAR_0.fiyat)) if (kendi(ham.fiyat, id) && sayi(ham.fiyat[id], [Math.ceil(f / 2), f * 2])) (a.fiyat = a.fiyat || {})[id] = ham.fiyat[id];
+    if (sayi(ham.gorev, [50, 200])) a.gorev = ham.gorev;
+    if (Array.isArray(ham.seri) && ham.seri.length === 3 && ham.seri.every((n, i) => sayi(n, [1, 14]) && (!i || n > ham.seri[i - 1]))) a.seri = [...ham.seri];
+    a.kapali = Array.isArray(ham.kapali) ? AYAR_KAPALI.filter(k => ham.kapali.includes(k)) : [];
+    return a;
+  }
+  // Önce koddaki değerlere döner, sonra temiz ayarı uygular: iki kez çağırmak birikmez. Geçersiz dosyada koddaki değerler kalır.
+  function ayarla(ham) {
+    const a = ayarDogrula(ham) || { v: AYAR_V, kapali: [] };
+    for (const [k, o] of Object.entries(AYAR_HEDEF)) Object.assign(o, AYAR_0[k], a[k]);
+    for (const [id, f] of Object.entries(AYAR_0.fiyat)) URUN[id].f = a.fiyat && a.fiyat[id] || f;
+    GOREV.forEach((q, i) => q[2] = Math.round(AYAR_0.gorev[i] * (a.gorev || 100) / 500) * 5);
+    SERI.splice(0, 3, ...(a.seri || AYAR_0.seri)); KAPALI.clear(); a.kapali.forEach(k => KAPALI.add(k));
+    return a;
+  }
+  // ---- İlerlemeyi taşıma: sunucu yok. Kayıt bir metin koduna döner (SF1.<kayıt>.<özet>), yeni telefonda yapıştırılır ----
+  // Kod güvensiz girdidir: yalnız bilinen alanlar, yalnız sınır içindeki değerler alınır; özeti tutmayan, sürümü tanınmayan ya da bozuk kod reddedilir (null).
+  // Taşınmayan: yarım tepsiler, o günün görevleri, bildirim izni ve ölçüm durumu (bunlar telefona aittir). Özet yanlış yazımı yakalar, gizlilik sağlamaz.
+  const TASI_ON = 'SF1', TASI_BOY = 40000;
+  // Görünümler: her türün ilki bedava varsayılandır; altinA dükkân süsüyle açılır, öbürleri satın alınır ya da ödül yolundan çıkar. Kayıttan ve koddan gelen ad yalnız bu listedeyse geçerlidir.
+  const GORUNUM = { araba: ['kirmizi', 'turkuaz', 'mor', 'altinA'], simit: ['susam', 'corek', 'seker'], sapka: ['kep', 'kasket', 'bandana', 'tac'] }, GORUNUM_TUR = Object.keys(GORUNUM);
+  const gorunumVar = (k, ad) => kendi(GORUNUM, k) && typeof ad === 'string' && GORUNUM[k].includes(ad);
+  const TASI_SAYI = { gun: [1, 9999], seri: [0, 9999], rekor: [0, 1e8], yil: [0, 3e4], para: [0, 1e7], gs: [0, 9999], ogren: [0, 2], og: [0, 1e5], puS: [0, 9], puT: [0, 1e14], dnT: [0, 1e14], sipO2: [0, 1], hizli: [0, 1], altO: [0, 1], ogrenH: [0, 1] };
+  const tasiOzet = t => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 0x01000193); return (h >>> 0).toString(36); };
+  // harita: yalnız kendi alanları, anahtar desene ve değer sınıra uyanlar; en çok `en` alan
+  const harita = (o, anahtar, deger, en) => { const c = {}; if (o && typeof o === 'object' && !Array.isArray(o)) for (const k of Object.keys(o).slice(0, en)) if (anahtar(k) && deger(o[k])) c[k] = o[k]; return c; };
+  function kayitTemizle(h) {
+    if (!kendi(h, 'gun') || !sayi(h.gun, TASI_SAYI.gun)) return null;
+    const k = {}, no = en => q => /^(0|[1-9]\d{0,3})$/.test(q) && +q <= en, bir = v => v === 1;
+    for (const [a, s] of Object.entries(TASI_SAYI)) if (kendi(h, a) && sayi(h[a], s)) k[a] = h[a];
+    for (const a of ['ses', 'vib', 'sonsuz']) if (kendi(h, a) && typeof h[a] === 'boolean') k[a] = h[a];
+    if (h.dil === 'tr' || h.dil === 'en') k.dil = h.dil;
+    for (const a of ['gt', 'ogT']) if (typeof h[a] === 'string' && /^\d{8}$/.test(h[a])) k[a] = h[a];
+    k.gy = harita(h.gy, q => no(9999)(q) && +q > 0, v => sayi(v, [1, 3]), 9999); k.ist = harita(h.ist, q => /^[a-z]{1,8}$/.test(q), v => sayi(v, [0, 1e8]), 40);
+    k.roz = harita(h.roz, no(63), bir, 64); k.yolA = harita(h.yolA, no(YOL.length - 1), bir, YOL.length);
+    k.env = harita(h.env, q => kendi(URUN, q) && URUN[q].k === 'guc', v => sayi(v, [0, 9999]), 20);
+    k.sahip = harita(h.sahip, q => kendi(URUN, q) && GORUNUM_TUR.includes(URUN[q].k), bir, 40);
+    k.tak = {}; if (h.tak && typeof h.tak === 'object') for (const a of GORUNUM_TUR) if (kendi(h.tak, a) && gorunumVar(a, h.tak[a]) && (!kendi(URUN, h.tak[a]) || k.sahip[h.tak[a]] === 1)) k.tak[a] = h.tak[a];
+    return k;
+  }
+  function kayitKod(h) { const k = kayitTemizle(h); if (!k) return null; const g = btoa(JSON.stringify(k)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); return `${TASI_ON}.${g}.${tasiOzet(g)}`; }
+  function kayitCoz(kod) {
+    if (typeof kod !== 'string' || kod.length > TASI_BOY) return null;
+    const m = /^SF1\.([A-Za-z0-9_-]+)\.([0-9a-z]{1,7})$/.exec(kod.replace(/\s+/g, '')); if (!m || tasiOzet(m[1]) !== m[2]) return null;
+    try { return kayitTemizle(JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return null; }
+  }
+  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, BILDIRIM, bildirimPlan, bildirimSor, DONUS, donus, PUAN, oynaGun, puanSor, puanSoruldu, AYAR_V, AYAR_KAPALI, ayarDogrula, ayarla, kapali, kayitKod, kayitCoz, GORUNUM, gorunumVar };
   if (typeof module !== 'undefined') module.exports = api; else root.Motor = api;
 })(this);

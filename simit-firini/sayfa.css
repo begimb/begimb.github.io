@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--cini);color:var(--koyu);font:600 17px/1.45 "Baloo 2",system-ui,sans-serif}
-img{max-width:100%;height:auto;display:block}
+img,video{max-width:100%;height:auto;display:block}
 h1,h2,h3,p,ul,ol{margin:0}ul,ol{padding:0;list-style:none}
 a{color:#a3182b;text-underline-offset:3px}
 ::selection{background:var(--sari);color:var(--koyu)}

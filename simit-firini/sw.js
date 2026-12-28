@@ -1,11 +1,12 @@
 // Simit Fırını service worker: oyunu internetsiz de açar. SURUM ve DOSYALAR scripts/web.mjs tarafından doldurulur.
 // Aynı adreste (begimb.github.io) başka oyunlar da var: yalnız "simit-" ile başlayan önbelleklere dokunulur.
-const SURUM = 'simit-5e8347ca0f', DOSYALAR = ["./","./cizim.js?v=5e8347ca0f","./destek.html","./download.html","./fonts/baloo-2-latin-600-normal.woff2","./fonts/baloo-2-latin-800-normal.woff2","./fonts/baloo-2-latin-ext-600-normal.woff2","./fonts/baloo-2-latin-ext-800-normal.woff2","./fonts/baloo.css?v=5e8347ca0f","./gizlilik.html","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-192.png","./icons/maskable-512.png","./index.html","./indir.html","./manifest.webmanifest","./motor.js?v=5e8347ca0f","./olcum.js?v=5e8347ca0f","./oyun.js?v=5e8347ca0f","./privacy.html","./sayfa.css","./sayfa.js","./support.html"];
+const SURUM = 'simit-f67dcf6336', DOSYALAR = ["./","./cizim.js?v=f67dcf6336","./destek.html","./download.html","./fonts/OFL.txt","./fonts/baloo-2-latin-600-normal.woff2","./fonts/baloo-2-latin-800-normal.woff2","./fonts/baloo-2-latin-ext-600-normal.woff2","./fonts/baloo-2-latin-ext-800-normal.woff2","./fonts/baloo.css?v=f67dcf6336","./gizlilik.html","./icons/apple-touch-icon.png","./icons/favicon-32.png","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-192.png","./icons/maskable-512.png","./index.html","./indir.html","./manifest.webmanifest","./motor.js?v=f67dcf6336","./olcum.js?v=f67dcf6336","./oyun.js?v=f67dcf6336","./privacy.html","./sayfa.css","./sayfa.js","./support.html"];
 self.addEventListener('install', e => e.waitUntil(caches.open(SURUM).then(c => c.addAll(DOSYALAR.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('simit-') && k !== SURUM).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const q = e.request;
-  if (q.method !== 'GET' || new URL(q.url).origin !== location.origin) return;
+  const u = new URL(q.url);
+  if (q.method !== 'GET' || u.origin !== location.origin || u.pathname.endsWith('/ayar.json')) return; // uzaktan ayar önbelleğe girmez: hep ağdan
   // Sayfa: önce ağ (güncel sürüm), internet yoksa önbellek. Diğer dosyalar sürüm numaralı adresle geldiği için önce önbellek.
   if (q.mode === 'navigate') e.respondWith(fetch(q).catch(async () => (await caches.match(q, { ignoreSearch: true })) || caches.match('./index.html')));
   else e.respondWith(caches.match(q).then(v => v || fetch(q)));

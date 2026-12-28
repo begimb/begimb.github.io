@@ -184,7 +184,7 @@
   // Araba boyaları: [açık, orta, koyu, süs]
   const BOYA = { kirmizi: ['#f4505f', '#d3263a', '#8a0f20', '#ffd257'], altin: ['#ffe08a', '#eaa51e', '#9a5f08', '#fff6dc'], turkuaz: ['#4fd0c8', '#17868d', '#0a4f55', '#ffd257'], mor: ['#b78af0', '#7d4fc9', '#47278a', '#ffd257'] };
   function araba(w, h, dpr, boya) {
-    const P = 20, R = BOYA[boya] || BOYA.kirmizi, S = R[3], tn = h * .24, ch = h * .4, cy = tn, yap = f => { const t = tuval((w + 2 * P) * dpr, (h + P) * dpr), c = t.getContext('2d'); c.scale(dpr, dpr); c.translate(P, 4); f(c); return t; };
+    const P = 20, R = Object.prototype.hasOwnProperty.call(BOYA, boya) ? BOYA[boya] : BOYA.kirmizi /* bilinmeyen ad (bozuk kayıt, 'constructor') kırmızıya düşer */, S = R[3], tn = h * .24, ch = h * .4, cy = tn, yap = f => { const t = tuval((w + 2 * P) * dpr, (h + P) * dpr), c = t.getContext('2d'); c.scale(dpr, dpr); c.translate(P, 4); f(c); return t; };
     const arka = yap(c => { rr(c, 8, cy - 4, w - 16, ch + 8, 6); dos(c, '#0b3d42'); rr(c, 14, cy, w - 28, ch, 4); dos(c, dik(c, cy, cy + ch, '#fff3cf', '#ffe2a6', '#f3c983')); c.fillStyle = isik(c, w / 2, cy, w * .5, '#ffffffc0', '#ffffff00'); c.fillRect(14, cy, w - 28, ch); 
       // camlı bölmenin içi: arka çıtalar, sıcak ampuller, dantel örtülü raf
       c.save(); rr(c, 14, cy, w - 28, ch, 4); c.clip();
@@ -345,7 +345,7 @@
   function esya(c, id, a) {
     c.save(); c.lineCap = c.lineJoin = 'round'; const u = a / 100;
     if (id === 'altin') c.drawImage(altinKare(a * .8), a * .1, a * .1, a * .8, a * .8);
-    else if (id in BOYA) { const w = a * .84, h = a * .62, { arka, on, P } = araba(w, h, 2, id), X = a * .08, Y = a * .16; for (const q of [.2, .8]) c.drawImage(teker(h * .13, 2), X + w * q - h * .13, Y + h - h * .26, h * .26, h * .26); c.drawImage(arka, X - P, Y - 4, w + 2 * P, h + P); for (let i = 0; i < 4; i++) { c.save(); c.translate(X + 16 + i * w * .15, Y + h * .3); urun(c, 1, h * .34, 1); c.restore(); } c.drawImage(on, X - P, Y - 4, w + 2 * P, h + P); }
+    else if (Object.prototype.hasOwnProperty.call(BOYA, id)) { const w = a * .84, h = a * .62, { arka, on, P } = araba(w, h, 2, id), X = a * .08, Y = a * .16; for (const q of [.2, .8]) c.drawImage(teker(h * .13, 2), X + w * q - h * .13, Y + h - h * .26, h * .26, h * .26); c.drawImage(arka, X - P, Y - 4, w + 2 * P, h + P); for (let i = 0; i < 4; i++) { c.save(); c.translate(X + 16 + i * w * .15, Y + h * .3); urun(c, 1, h * .34, 1); c.restore(); } c.drawImage(on, X - P, Y - 4, w + 2 * P, h + P); }
     else if (id === 'susam' || id === 'corek' || id === 'seker') { c.translate(a * .04, a * .04); urun(c, 1, a * .92, 1, id); }
     else if (id === 'kep' || id === 'kasket' || id === 'bandana' || id === 'tac') { c.translate(a / 2, a * 1.5); usta(c, a * 1.45, 0, { sapka: id }); }
     else if (id === 'usta') { c.translate(a * .46, a * .98); usta(c, a * .95, 0, { hal: 'mutlu' }); }
@@ -368,5 +368,5 @@
     }
     c.restore();
   }
-  root.Cizim = { esya, para, sec: o => Object.assign(SEC, o), BOYA, el, pisen, alev, musteri, usta, tuval, rr, dos, daire, oval, dik, isik, urun, kare, altinKare, yildizcik, leke, sahne, araba, teker };
+  root.Cizim = { cini: k => cini(k, TEMA[0].c) /* tanıtım sayfasının duvarı: scripts/web_ekran.mjs */, esya, para, sec: o => Object.assign(SEC, o), BOYA, el, pisen, alev, musteri, usta, tuval, rr, dos, daire, oval, dik, isik, urun, kare, altinKare, yildizcik, leke, sahne, araba, teker };
 })(window);

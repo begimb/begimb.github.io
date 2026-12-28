@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes in one move, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#117a80">
-<link rel="stylesheet" href="fonts/baloo.css?v=5e8347ca0f">
+<link rel="stylesheet" href="fonts/baloo.css?v=f67dcf6336">
 <style>
 :root{color-scheme:light;--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -124,6 +124,11 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 #ipucu.uy{background:linear-gradient(#e83a4d,#b3172b);border-color:#fff;color:#fff}
 #yaris{position:fixed;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:1px 8px;padding:3px 10px;border-radius:14px;background:#062f33e6;color:#fff;font-size:13px;line-height:1.15;font-weight:800;pointer-events:none;box-shadow:0 3px 8px #0006}
 #yaris i{height:9px;border-radius:5px;background:#ffffff38;overflow:hidden}#yaris i:before{content:"";display:block;height:100%;width:var(--o,0%);background:#4fdc8a;border-radius:5px;transition:width .3s}#yaris i+b+i:before{background:#ff5d6c}
+/* Yalnız ekran okuyucuya: düğmenin görünen yazısı erişilebilir adın içinde kalır */
+.gz{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* İlerlemeyi taşı: kod alanı (16 px altı yazı iPhone'da odakta yakınlaştırır) */
+.kart textarea{display:block;width:100%;margin:0 0 10px;padding:8px 10px;border:2px solid #cfa35c;border-radius:14px;background:#fff;color:var(--koyu);font:600 16px/1.25 ui-monospace,Menlo,monospace;word-break:break-all;resize:none;user-select:text;-webkit-user-select:text}
+.kart textarea:focus-visible,.kart .izgara:focus-visible{outline:3px solid var(--koyu);outline-offset:2px}
 </style><meta name="description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Ücretsiz blok bulmaca; üyelik yok, tarayıcıda hemen oyna.">
 <link rel="canonical" href="https://begimb.github.io/simit-firini/">
 <link rel="alternate" hreflang="tr" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="en" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="x-default" href="https://begimb.github.io/simit-firini/">
@@ -145,9 +150,9 @@ button small{display:block;font-size:13px;font-weight:600;line-height:1.2;opacit
 <div id="yaris" hidden><b></b><i></i><b></b><i></i></div>
 <div id="ipucu" role="status"></div>
 <div id="perde" role="dialog" aria-modal="true"></div>
-<script src="motor.js?v=5e8347ca0f"></script>
-<script src="cizim.js?v=5e8347ca0f"></script>
-<script src="olcum.js?v=5e8347ca0f"></script>
-<script src="oyun.js?v=5e8347ca0f"></script>
+<script src="olcum.js?v=f67dcf6336"></script>
+<script src="motor.js?v=f67dcf6336"></script>
+<script src="cizim.js?v=f67dcf6336"></script>
+<script src="oyun.js?v=f67dcf6336"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
