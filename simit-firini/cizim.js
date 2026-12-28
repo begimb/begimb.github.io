@@ -99,6 +99,8 @@
     g.save(); g.translate(0, -a * .026); urun(g, 1, a, 1); g.restore(); for (const [X, Y, q] of [[.19, .2, .13], [.82, .7, .11], [.8, .17, .07]]) { yildizcik(g, X * a, Y * a, q * a * 1.35, '#b86a0070'); yildizcik(g, X * a, Y * a, q * a, '#fff'); } return c;
   }
   function yildizcik(c, X, Y, r, f, q = 0) { c.fillStyle = f; c.beginPath(); for (let i = 0; i < 8; i++) { const k = i * Math.PI / 4 + q, b = i % 2 ? r * .26 : r; c.lineTo(X + Math.cos(k) * b, Y + Math.sin(k) * b); } c.fill(); }
+  // Hamurun yere düşen gölgesi: bir kez hazırlanır. Chrome'da her karede shadowBlur ile çizmek karenin ~%95'ini yiyordu (ölçüm: kare_olc.mjs)
+  function golge(a, b) { const c = tuval(a + 4 * b, a + 4 * b), g = c.getContext('2d'), m = a * .03; g.shadowColor = '#2a0f0070'; g.shadowBlur = b; g.shadowOffsetX = 2 * a + 8 * b; rr(g, m + 2 * b - 2 * a - 8 * b, m + 2 * b, a - 2 * m, a - 2 * m, a * .21); dos(g, '#000'); return c; }
   // Bulanık yumuşak leke: buhar, köz ışığı ve gölge için bir kez üretilir
   function leke(r, g, b) { const c = tuval(64, 64), x = c.getContext('2d'); x.fillStyle = isik(x, 32, 32, 32, `rgba(${r},${g},${b},1)`, `rgba(${r},${g},${b},.45)`, `rgba(${r},${g},${b},0)`); x.fillRect(0, 0, 64, 64); return c; }
 
@@ -368,5 +370,5 @@
     }
     c.restore();
   }
-  root.Cizim = { cini: k => cini(k, TEMA[0].c) /* tanıtım sayfasının duvarı: scripts/web_ekran.mjs */, esya, para, sec: o => Object.assign(SEC, o), BOYA, el, pisen, alev, musteri, usta, tuval, rr, dos, daire, oval, dik, isik, urun, kare, altinKare, yildizcik, leke, sahne, araba, teker };
+  root.Cizim = { cini: k => cini(k, TEMA[0].c) /* tanıtım sayfasının duvarı: scripts/web_ekran.mjs */, esya, para, sec: o => Object.assign(SEC, o), BOYA, el, pisen, golge, alev, musteri, usta, tuval, rr, dos, daire, oval, dik, isik, urun, kare, altinKare, yildizcik, leke, sahne, araba, teker };
 })(window);
