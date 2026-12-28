@@ -38,7 +38,7 @@
   if (!localStorage.getItem(KEY)) yerel('Preferences', 'get', { key: KEY })?.then(q => { if (q?.value && !(s && s.hamle)) { localStorage.setItem(KEY, q.value); location.reload(); } }).catch(() => {});
   // ---- Diller ----
   const D = {
-    tr: { sen: 'Sen', komsu: 'Komşu fırın', gecti: '⚠️ Komşu fırın öne geçti!', gectin: '💪 Komşuyu geçtin!', yarW: 'Komşu fırını geride bıraktın!', yarK: 'Komşu senden önce bitirdi', gun: g => g + '. gün', sonsuz: 'Sonsuz', hedef: 'Hedef', rekor: 'Rekor', o1: 'Hamuru boşluğa sürükle', o2: 'Sıra pişiyor! Diğer sırayı da doldur', o4: 'Pişti! Dokun, ikisi birden çıksın', yandi: 'Yandı! Pişen sırayı daha çabuk al', hazir: 'Pişti! Dokun ve al', komur: 'Kömür, sırası çıkınca temizlenir', zor: 'Yoğun gün!', bekle: 'Yer yok, önce pişen sırayı al',
+    tr: { sen: 'Sen', komsu: 'Komşu fırın', gecti: 'Komşu fırın öne geçti!', gectin: 'Komşuyu geçtin!', yarW: 'Komşu fırını geride bıraktın!', yarK: 'Komşu senden önce bitirdi', gun: g => g + '. gün', sonsuz: 'Sonsuz', hedef: 'Hedef', rekor: 'Rekor', o1: 'Hamuru boşluğa sürükle', o2: 'Sıra pişiyor! Diğer sırayı da doldur', o4: 'Pişti! Dokun, ikisi birden çıksın', yandi: 'Yandı! Pişen sırayı daha çabuk al', hazir: 'Pişti! Dokun ve al', komur: 'Kömür, sırası çıkınca temizlenir', zor: 'Yoğun gün!', bekle: 'Yer yok, önce pişen sırayı al',
       kaz: ['Hepsi satıldı!', 'Eline sağlık!', 'Mis gibi!'], sonra: g => g + '. güne geç', zin: n => 'En iyi zincir: ' + n + ' sıra', yil: (y, n) => y ? 'Üçüncü yıldız için hiç sıra yakma' : 'Üç yıldız için ' + n + ' sırayı birlikte al', kay: 'Tepsi doldu', kayN: 'Kalan hamurlar hiçbir yere sığmadı.', kalan: n => 'Hedefe ' + n + ' puan kaldı', usta: 'Usta yer açsın', ustaN: 'Bu tepside tek hakkın var', bastan: 'Baştan başla', seri: n => 'Seri ' + n, biter: n => n + ' günlük serin biter.', yeniR: 'Yeni rekor!',
       menu: 'Mola', devam: 'Devam et', sonsuzA: 'Sonsuz', gunA: 'Günlere dön', nasil: 'Nasıl oynanır?', ses: 'Ses', vib: 'Titreşim', ac: 'açık', kap: 'kapalı', dil: 'English', tamam: 'Tamam',
       sip: n => 'Sipariş tamam! +' + n, altin: 'Altın simit! Yakmadan al, +100', temiz: 'Tepsi tertemiz! +500', ov: ['Güzel!', 'Harika!', 'Efsane!'], gt: 'Günün tepsisi', gtO: 'Günün tepsisini oyna', gtB: 'Yarın yeni tepsi var', gtS: n => 'Üst üste ' + n + ' gün', yarin: 'Yarın yenisi var', sus: ['Nazar boncuğu', 'Sardunya', 'Fırın kedisi', 'Ampuller', 'Semaver', 'Altın araba'], yeniSus: 'Dükkâna yeni süs!', sonSus: 'Sıradaki süs', ister: 'Müşterinin siparişi', sipN: n => 'Sipariş: bu üründen ' + n + ' tane al', hizli: 'Fırın kızdı: artık 3 hamlede yanıyor!', kacti: 'Müşteri bekleyemedi, gitti', sabir: (n, h) => 'Müşteri bundan ' + n + ' tane istiyor, ' + h + ' hamle bekler', sabirK: n => n + ' hamle kaldı',
@@ -52,8 +52,12 @@
       tasi: 'İlerlemeyi taşı', tasiN: 'Eski telefonda kodu kopyala, yeni telefonda yapıştır.', tasiK: 'Kodu kopyala', tasiY: 'Kod yapıştır', tasiOk: 'Kod kopyalandı', tasiSec: 'Kodu seçip kopyala', tasiU: 'Bu telefondaki ilerlemenin yerine geçer.', tasiYuk: 'Yükle', tasiKotu: 'Kod geçersiz. Tamamını yapıştır.', tasiYok: 'Kod üretilemedi. Oyunu kapatıp yeniden aç.', pencere: 'Pencere', tasiE: 'Kod',
       olc: 'Anonim ölçüm', bil: 'Bildirim', bilB: 'Haber verelim mi?', bilN: 'Görevlerin hazır olunca haber verelim mi? Günde en çok bir bildirim.', evet: 'Evet', simdiD: 'Şimdi değil', bilY: 'Telefon ayarından izin ver', bm: { gorev: () => 'Fırın sıcak! Bugünün üç görevi hazır.', seri: n => n + ' günlük serin bitmesin. Günün tepsisi hazır.', ozledik: () => 'Simitler seni özledi. Yeni görevler hazır.' },
       yol: 'Ödül yolu', yolN: n => 'Yıldızın: ' + n + '. Topladıkça ödül açılır.', yildiz: n => n + ' yıldız', artT: n => 'Artanlar paraya döndü: +' + n, seriK: ['Bir gün daha kazan: altın hamur', 'Seri ödülü: altın hamur', 'Altın hamur, 2 geri alma', 'Altın hamur, 2 geri alma, az kömür'],
+      mo: { ad: 'Meydan Okuma', acik: h => 'Herkes aynı tepside ' + h + ' hamle oynar. Tepsi dolarsa oyun biter, puanın kalır.', tek: 'Tek başına', tekN: 'Ortalama oyuncuyla ve sıralamayla kıyaslan', tekE: p => 'Bugünkü en iyin: ' + p + ' puan. Geçmeyi dene.', rak: 'Rakibe karşı', rakN: (g, m) => 'Sana denk bir rakip seçilir · ' + g + ' galibiyet, ' + m + ' mağlubiyet', giz: 'Puanın sunucuda rastgele bir numarayla durur.', sil: 'Puan kaydımı sil', silT: 'Puan kaydın silindi.', silK: 'Silinemedi. İnternetini kontrol et.', kapa: 'Kapat',
+        ara: 'Rakip aranıyor', adim: ['Gününe yakın oyunculara bakılıyor…', 'Puanlar karşılaştırılıyor…', 'Rakibin seçiliyor…'], hazir: 'Rakibin hazır', bot: 'Bilgisayar rakip: şu an sana denk oyuncu yok', ger: 'Gerçek oyuncu', gec: 'Geçmen gereken puan', kosul: 'Aynı tepsiyi oynarsınız ve tek denemen var. Bırakırsan ya da oyunu kapatırsan maç rakibin olur.', basla: 'Başla', hamle: n => n + ' hamle', gecP: p => 'Hedef ' + p, bitti: 'Bitti! Puanın hesaplanıyor…',
+        birak: 'Meydanı bırak', birS: 'Maç bırakılsın mı?', birN: 'Tek denemen vardı: maç rakibin olur.', birE: 'Maçı bırak', yarim: 'Maç yarıda kaldı.', kaz: 'Maçı aldın!', ber: 'Berabere', kay: n => n + ' kazandı', odul: 'Ödül', odulY: 'Bugünkü maç ödüllerini topladın; maçlar sayılmaya devam eder.', yeni: 'Yeni rakip',
+        son: 'Sonucun', enIyi: p => 'bugünkü en iyin ' + p, puan: 'puan', ort: 'Ortalama', ortO: 'Ortalama oyuncu', ortT: 'Tahmini ortalama oyuncu', sira: 'Sıran', siraT: 'Tahmini yerin', ilk: y => 'ilk %' + y, say: n => 'Bugün bu tepsiyi ' + n + ' oyuncu oynadı.', tah: n => 'Tahmin: bugün bu tepsiyi henüz ' + (n ? n + ' oyuncu oynadı' : 'yeterli oyuncu oynamadı') + '. Oyuncu arttıkça gerçek sıralama görünür.', gunO: 'Günün ödülü', tekrar: 'Tekrar dene' },
       kural: ['Hamurları koy. Dolan satır ya da sütun 1 hamlede pişer.', 'Pişince dokun ve al. Çok beklersen yanar.', 'Yan yana sıralar birlikte çıkar, puan katlanır. Ara vermeden alırsan ateş büyür.', 'Yanan sıradan kömür kalır, yer kaplar.', 'Müşterinin sabrı sınırlı. Siparişi yetişmezse gider, ateşin söner.'] },
-    en: { sen: 'You', komsu: 'Next-door bakery', gecti: '⚠️ Next door is ahead!', gectin: '💪 You passed them!', yarW: 'You beat next door!', yarK: 'Next door finished before you', gun: g => 'Day ' + g, sonsuz: 'Endless', hedef: 'Goal', rekor: 'Best', o1: 'Drag the dough into the gap', o2: 'It’s baking! Fill the other row too', o4: 'Baked! Tap to take both out', yandi: 'Burnt! Take baked rows out sooner', hazir: 'Baked! Tap to take it out', komur: 'Coal clears when its row is taken out', zor: 'Busy day!', bekle: 'No room, take out the baked row first',
+    en: { sen: 'You', komsu: 'Next-door bakery', gecti: 'Next door is ahead!', gectin: 'You passed them!', yarW: 'You beat next door!', yarK: 'Next door finished before you', gun: g => 'Day ' + g, sonsuz: 'Endless', hedef: 'Goal', rekor: 'Best', o1: 'Drag the dough into the gap', o2: 'It’s baking! Fill the other row too', o4: 'Baked! Tap to take both out', yandi: 'Burnt! Take baked rows out sooner', hazir: 'Baked! Tap to take it out', komur: 'Coal clears when its row is taken out', zor: 'Busy day!', bekle: 'No room, take out the baked row first',
       kaz: ['Sold out!', 'Well done!', 'Smells great!'], sonra: g => 'Go to day ' + g, zin: n => 'Best chain: ' + n + (n === 1 ? ' row' : ' rows'), yil: (y, n) => y ? 'Burn nothing to earn another star' : 'Take ' + n + ' rows together for another star', kay: 'Tray is full', kayN: 'The remaining dough didn’t fit anywhere.', kalan: n => n + ' points short of the goal', usta: 'Call the baker', ustaN: 'Clears space, once per tray', bastan: 'Start over', seri: n => 'Streak ' + n, biter: n => 'This ends your ' + n + '-day streak.', yeniR: 'New best!',
       menu: 'Paused', devam: 'Continue', sonsuzA: 'Endless', gunA: 'Back to days', nasil: 'How to play', ses: 'Sound', vib: 'Vibration', ac: 'on', kap: 'off', dil: 'Türkçe', tamam: 'Got it',
       sip: n => 'Order done! +' + n, altin: 'Golden simit! Don’t let it burn, +100', temiz: 'Spotless tray! +500', ov: ['Nice!', 'Great!', 'Legendary!'], gt: 'Daily tray', gtO: 'Play the daily tray', gtB: 'New tray tomorrow', gtS: n => n + (n === 1 ? ' day' : ' days') + ' in a row', yarin: 'A new one comes tomorrow', sus: ['Lucky charm', 'Geranium', 'Bakery cat', 'String lights', 'Samovar', 'Golden cart'], yeniSus: 'New shop decoration!', sonSus: 'Next decoration', ister: 'Customer order', sipN: n => 'Order: take ' + n + ' of these', hizli: 'Hotter oven: rows now burn in 3 moves!', kacti: 'The customer got tired and left', sabir: (n, h) => 'The customer wants ' + n + ' of these within ' + h + ' moves', sabirK: n => n + (n === 1 ? ' move left' : ' moves left'),
@@ -67,6 +71,10 @@
       tasi: 'Move progress', tasiN: 'Copy the code on your old phone, paste it on the new one.', tasiK: 'Copy code', tasiY: 'Paste code', tasiOk: 'Code copied', tasiSec: 'Select and copy the code', tasiU: 'This replaces the progress on this phone.', tasiYuk: 'Load', tasiKotu: 'Code not valid. Paste all of it.', tasiYok: 'Couldn’t make the code. Close the game and open it again.', pencere: 'Dialog', tasiE: 'Code',
       olc: 'Anonymous stats', bil: 'Alerts', bilB: 'Remind you?', bilN: 'Want a reminder when your tasks are ready? One a day at most.', evet: 'Yes', simdiD: 'Not now', bilY: 'Allow it in phone settings', bm: { gorev: () => 'The oven is hot! Today’s three tasks are ready.', seri: n => 'Keep your ' + n + '-day streak. Today’s tray is ready.', ozledik: () => 'The bakery misses you. New tasks are ready.' },
       yol: 'Reward path', yolN: n => 'Your stars: ' + n + '. Collect more to unlock rewards.', yildiz: n => n + (n === 1 ? ' star' : ' stars'), artT: n => 'Leftovers turned into coins: +' + n, seriK: ['Win one more day: golden dough', 'Streak reward: golden dough', 'Golden dough, 2 undos', 'Golden dough, 2 undos, less coal'],
+      mo: { ad: 'Challenge', acik: h => 'Everyone plays the same tray for ' + h + ' moves. If it fills up the game ends and your points count.', tek: 'Solo', tekN: 'Compare with the average player and the ranking', tekE: p => 'Today’s best: ' + p + ' points. Try to beat it.', rak: 'Versus', rakN: (g, m) => 'We pick a rival at your level · ' + g + (g === 1 ? ' win, ' : ' wins, ') + m + (m === 1 ? ' loss' : ' losses'), giz: 'Your score is kept on our server under a random number.', sil: 'Delete my scores', silT: 'Your scores were deleted.', silK: 'Couldn’t delete. Check your connection.', kapa: 'Close',
+        ara: 'Finding a rival', adim: ['Looking at players near your day…', 'Comparing scores…', 'Picking your rival…'], hazir: 'Your rival', bot: 'Computer rival: no player at your level right now', ger: 'Real player', gec: 'Score to beat', kosul: 'You both play the same tray and you get one try. Leave or close the game and the match goes to your rival.', basla: 'Start', hamle: n => n + (n === 1 ? ' move' : ' moves'), gecP: p => 'Beat ' + p, bitti: 'Done! Adding up your score…',
+        birak: 'Leave challenge', birS: 'Leave the match?', birN: 'You had one try: the match goes to your rival.', birE: 'Leave the match', yarim: 'The match was left unfinished.', kaz: 'You won the match!', ber: 'Draw', kay: n => n + ' won', odul: 'Reward', odulY: 'You’ve collected today’s match rewards; matches still count.', yeni: 'New rival',
+        son: 'Your result', enIyi: p => 'today’s best ' + p, puan: 'points', ort: 'Average', ortO: 'Average player', ortT: 'Estimated average player', sira: 'Your rank', siraT: 'Estimated place', ilk: y => 'top ' + y + '%', say: n => n + ' players played this tray today.', tah: n => 'Estimate: ' + (n ? 'only ' + n + (n === 1 ? ' player has' : ' players have') : 'not enough players have') + ' played this tray today. The real ranking shows as more play.', gunO: 'Daily reward', tekrar: 'Try again' },
       kural: ['Place dough. A full row or column bakes in 1 move.', 'Tap it once baked. Wait too long and it burns.', 'Touching rows come out together and multiply points. Keep taking rows to grow the fire.', 'A burnt row leaves coal that takes up space.', 'Customers only wait so long. Miss an order and your fire goes out.'] }
   };
   const L = () => D[K.dil], bin = n => Math.round(n).toLocaleString(K.dil === 'tr' ? 'tr-TR' : 'en-US');
@@ -75,7 +83,9 @@
   const uyg = () => !!(window.Capacitor?.isNativePlatform?.() && window.Capacitor.nativePromise); let bilImza = null, bilRed = false;
   function bildir() {
     if (K.bil == null || !window.Capacitor?.isNativePlatform?.()) return; const p = M.bildirimPlan(K, Date.now()), imza = K.dil + JSON.stringify(p); if (imza === bilImza) return; bilImza = imza;
-    const kur = () => p.length && yerel('LocalNotifications', 'schedule', { notifications: p.map(q => ({ id: q.id, title: 'Simit Fırını', body: L().bm[q.tur](q.n), schedule: { at: new Date(q.at) }, isExactNotification: false })) })?.catch(() => {});
+    // Android kanalı: iPhone'daki gibi sessiz; ayarlarda "Default" yerine adı görünür. Kanal kurulamazsa eklentinin kendi kanalı kullanılır
+    const kanal = async () => { if (window.Capacitor.getPlatform?.() !== 'android') return {}; try { await yerel('LocalNotifications', 'createChannel', { id: 'hatirlatma', name: L().bil, importance: 2 }); return { channelId: 'hatirlatma' }; } catch (e) { return {}; } };
+    const kur = async () => { if (!p.length) return; const m = await kanal(); yerel('LocalNotifications', 'schedule', { notifications: p.map(q => ({ id: q.id, title: 'Simit Fırını', body: L().bm[q.tur](q.n), schedule: { at: new Date(q.at) }, isExactNotification: false, ...m })) })?.catch(() => {}); };
     yerel('LocalNotifications', 'cancel', { notifications: [101, 102, 103].map(id => ({ id })) })?.then(kur, kur);
   }
   // İzin: sistem penceresi yalnız oyuncu "Evet" deyince ya da menüden açınca çıkar
@@ -101,13 +111,26 @@
   // Uygulamada titreşim telefonun dokunsal motorundan gelir (Capacitor Haptics), tarayıcıda Vibration API'den.
   const HAP = { kasa: ['notification', { type: 'SUCCESS' }], supur: ['impact', { style: 'MEDIUM' }], kazan: ['notification', { type: 'SUCCESS' }], kaybet: ['notification', { type: 'ERROR' }], yandi: ['notification', { type: 'WARNING' }], al: ['impact', { style: 'HEAVY' }], kacti: ['notification', { type: 'WARNING' }], olmaz: ['impact', { style: 'HEAVY' }], doldu: ['impact', { style: 'MEDIUM' }], hazir: ['impact', { style: 'MEDIUM' }], koy: ['impact', { style: 'MEDIUM' }], tut: ['impact', { style: 'LIGHT' }] };
   function dokun(k) { const C = window.Capacitor; if (!HAP[k]) return true; if (!C?.isNativePlatform?.() || !C.nativePromise) return false; C.nativePromise('Haptics', ...HAP[k]).catch(() => {}); return true; }
+  // iPhone tarayıcısında Vibration API yok: iOS 18+ gizli "switch" kutusuna her tık hafif bir dokunuş verir (Püskül ve Dolmuş'taki gibi)
+  let dokLbl;
+  function webTit(p) {
+    if (navigator.vibrate) { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(p); return; }
+    if (!dokLbl) {
+      dokLbl = document.createElement('label'); dokLbl.setAttribute('aria-hidden', 'true');
+      dokLbl.style.cssText = 'position:fixed;left:-200px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';
+      dokLbl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; dokLbl.addEventListener('click', e => e.stopPropagation());
+      document.body.appendChild(dokLbl);
+    }
+    const tik = () => { try { dokLbl.click(); } catch (e) {} };
+    tik(); if (Array.isArray(p)) for (let i = 1; i < Math.ceil(p.length / 2); i++) setTimeout(tik, i * 120);
+  }
   function cal(k, n = 1) {
-    if (K.vib && !dokun(k)) try { navigator.vibrate && navigator.userActivation?.hasBeenActive !== false && navigator.vibrate(TIT[k]); } catch (e) {}
-    if (K.ses) try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); SES[k](n); } catch (e) {}
+    if (K.vib && !dokun(k)) try { webTit(TIT[k]); } catch (e) {}
+    if (K.ses) try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== 'running') ac.resume(); /* iPhone arama ya da başka sesten sonra 'interrupted' der */ SES[k](n); } catch (e) {}
   }
   // ---- Durum ----
-  let s = K.s; delete K.s;
-  s = M.guncelle(s); for (const k in K.o) if (!M.guncelle(K.o[k])) delete K.o[k];
+  let s = K.s; delete K.s; const moDon = s?.mo?.don;
+  s = M.guncelle(s); if (s && (s.sinir || s.gun === M.MEYDAN.GUN) && (!M.meydanGecerli(s) || M.kapali('meydan'))) s = null; for (const k in K.o) if (!M.guncelle(K.o[k])) delete K.o[k];
   for (const q of [s, ...Object.values(K.o)]) if (q && q.hedef == null) q.hedef = Infinity; // JSON sonsuzu null yazar; başlanmış tepsi kendi hedefiyle biter
   const tohum = () => (Math.random() * 2 ** 31) | 0;
   let W, H, G, B, hc, bx, by, elY, sbx, arY, arH, dpr, sur = null, parca = [], ucan = [], yazi = [], sars = 0, gosP = 0, dolum = 0, ipT = 0, kilit = false, tb = [];
@@ -118,11 +141,11 @@
   const temaBul = g => g > 0 ? Math.floor((g - 1) / 5) % 4 : g ? 1 : 2; // her 5 günde günün saati değişir
   let kay = 0, dondur = 0, gercek = 0; // kısa duraklama (hit-stop): oyun saati durur, gerçek saat akar
   const simdi = () => performance.now() - kay, dur = ms => { if (!az) dondur = Math.max(dondur, ms); }, yay = q => q >= 1 ? 1 : 1 - Math.pow(2, -9 * q) * Math.cos(q * 11);
-  // Yavaş telefon iki yerde anlaşılır: (1) açılışta ilk 17 hamur görselinin hazırlanması YAVAS_MS'ten uzun sürerse oyun gölgesiz ve en çok 2 piksel oranıyla başlar: ilk saniyeler takılmaz,
-  // sonradan çözünürlük değişip ekran donmaz (ölçüm, 4x yavaş işlemci: hızlıda ~35 ms, 2x ~70, 3x ~108, 4x ~140). (2) Oyun sırasında 45 karenin ortalaması 27 ms'yi geçerse 2'ye, orada da 33 ms'yi (saniyede 30 kare altı) geçerse 1,5'e düşer; görseller yalnız çözünürlük gerçekten değişiyorsa yeniden hazırlanır (oranı 2 olan telefonda ilk adım yalnız gölgeyi kapatır, ekran donmaz).
+  // Yavaş telefon iki yerde anlaşılır: (1) açılışta ilk 17 hamur görselinin hazırlanması YAVAS_MS'ten uzun sürerse oyun en çok 2 piksel oranıyla başlar: ilk saniyeler takılmaz,
+  // sonradan çözünürlük değişip ekran donmaz (ölçüm, 4x yavaş işlemci: hızlıda ~35 ms, 2x ~70, 3x ~108, 4x ~140). (2) Oyun sırasında 45 karenin ortalaması 27 ms'yi geçerse 2'ye, orada da 33 ms'yi (saniyede 30 kare altı) geçerse 1,5'e düşer; görseller yalnız çözünürlük gerçekten değişiyorsa yeniden hazırlanır (oranı 2 olan telefonda ilk adım bir şey değiştirmez).
   // Açılışın ilk 1,5 saniyesi (giriş hareketi, ısınma) kare ölçümüne katılmaz; açılışta düşürüldüyse 4 saniyesi. Ölçüm: node scripts/kare_olc.mjs
   const YAVAS_MS = 90; let olcBas = performance.now() + 1500;
-  let ilkBoy = true, yavas = 0, kareS = 0, kareN = 0, amb = false; // telefon yetişemezse önce gölgeler ve çözünürlük düşer
+  let ilkBoy = true, yavas = 0, kareS = 0, kareN = 0, amb = false; // telefon yetişemezse çözünürlük düşer
   let sprite = {}, arka, cen = 0, guv = 0; // cen, guv: üst ve alt güvenli alan
 
   // ---- Çizim yardımcıları ----
@@ -140,8 +163,8 @@
     const kisa = arH < 110; $('puan').style.fontSize = kisa ? '16px' : ''; $('puan').style.top = arY + arH * .757 - (kisa ? 10 : 13) + 'px';
     $('yaris').style.top = arY - 2 + 'px'; $('yaris').style.width = arabaW() + 'px'; $('ipucu').classList.toggle('k', kisa); $('ipucu').style.top = arY + Math.max(arH * .5, 60) + 'px'; $('ipucu').style.maxWidth = (kisa ? G - 16 : arabaW() - 12) + 'px'; // balon arabanın üstünde kalır: altındaki şerit sütun saatleri ve kalan hamle alevinindir
     const t0 = performance.now(), a = Math.round(hc * dpr), al = takili('araba'); Cizim.sec({ simit: takili('simit') }); sprite = {}; for (let t = 1; t < 6; t++) for (let p = 0; p < 2; p++) sprite[t + '' + p] = Cizim.kare(a, t, p); for (let t = 1; t < 6; t++) sprite[t + 'y'] = Cizim.pisen(a, t); sprite.k = Cizim.kare(a, 1, 2); sprite.a = Cizim.altinKare(a);
-    if (ilkBoy) { ilkBoy = false; if (performance.now() - t0 > YAVAS_MS) { yavas = 1; olcBas += 2500; if (dpr > 2) return boyutla(); } } // yavaş telefon: sahne çizilmeden gölgeler kapanır, 2'den büyük piksel oranı 2'ye iner
-    sprite.sm = simit(); sprite.araba = Cizim.araba(arabaW(), arH, dpr, al); sprite.boya = al + takili('simit'); { const t = sprite.teh = tuval(64, 64), g = t.getContext('2d'); g.fillStyle = Cizim.isik(g, 32, 32, 45, '#ff200000', '#ff200000', '#ff2000d0'); g.fillRect(0, 0, 64, 64); } sprite.teker = Cizim.teker(arH * .13, dpr); sprite.buhar = Cizim.leke(255, 255, 255); sprite.kor = Cizim.leke(255, 130, 30); sprite.duman = Cizim.leke(50, 40, 38); sprite.golge = Cizim.leke(0, 0, 0);
+    if (ilkBoy) { ilkBoy = false; if (performance.now() - t0 > YAVAS_MS) { yavas = 1; olcBas += 2500; if (dpr > 2) return boyutla(); } } // yavaş telefon: sahne çizilmeden 2'den büyük piksel oranı 2'ye iner
+    sprite.golY = Cizim.golge(a, 4 * dpr); sprite.golS = Cizim.golge(a, 10 * dpr); sprite.sm = simit(); sprite.araba = Cizim.araba(arabaW(), arH, dpr, al); sprite.boya = al + takili('simit'); { const t = sprite.teh = tuval(64, 64), g = t.getContext('2d'); g.fillStyle = Cizim.isik(g, 32, 32, 45, '#ff200000', '#ff200000', '#ff2000d0'); g.fillRect(0, 0, 64, 64); } sprite.teker = Cizim.teker(arH * .13, dpr); sprite.buhar = Cizim.leke(255, 255, 255); sprite.kor = Cizim.leke(255, 130, 30); sprite.duman = Cizim.leke(50, 40, 38); sprite.golge = Cizim.leke(0, 0, 0);
     arka = Cizim.sahne({ W, H, G, B, N, hc, bx, by, elY, sbx, dpr, alt: H - guv, tema }); ciz();
   }
   // Kırmızı simit arabası: camlı bölme hedefe yaklaştıkça simitle dolar. arX: gün başında gelir, gün bitince gider
@@ -163,7 +186,7 @@
   // Usta oyunu izler: alışta sevinir, sıra yanmak üzereyken telaşlanır, tepsi dolunca üzülür
   const tehlike = () => !kilit && !$('perde').classList.contains('a') && Object.keys(s.pis).some(id => s.pis[id] >= PISME && M.kalan(s, id) === 1);
   let tikT = 0;
-  const ustaHal = z => z < sevinc ? 'mutlu' : kilit && M.bitti(s) !== 'kazandi' ? 'uzgun' : kilit ? 'mutlu' : Object.keys(s.pis).some(id => s.pis[id] >= PISME && M.kalan(s, id) === 1) ? 'telas' : 'sakin';
+  const ustaHal = z => z < sevinc ? 'mutlu' : kilit && !s.sinir && M.bitti(s) !== 'kazandi' ? 'uzgun' : kilit ? 'mutlu' : Object.keys(s.pis).some(id => s.pis[id] >= PISME && M.kalan(s, id) === 1) ? 'telas' : 'sakin';
   // Müşteri: siparişle gelir, sabrı azaldıkça yüzü asılır; alınca sevinerek, yetişmezse kızgın gider
   const musX = () => W / 2 - arabaW() / 2 - 33, musTip = () => (Math.abs(s.gun) + Math.floor(Math.abs(s.gun) / 6) + (s.sipBit || 0) + (s.kacan || 0)) % 6;
   function musGel(hemen) { if (hemen) mus = []; if (s.sip) mus.push({ tip: musTip(), x: hemen && az ? musX() : -45, git: false, mutlu: false, t: simdi() + (hemen ? 500 : 350) }); }
@@ -174,7 +197,8 @@
       if (!az && !m.git && musSabir() < .35) c.rotate(Math.sin(z / 60) * .025); Cizim.musteri(c, b, az ? 0 : z + m.tip * 700, m.tip, { sabir: m.git ? 0 : musSabir(), mutlu: m.mutlu, yuru: yol && !az ? .5 + Math.sin(z / 95) * .5 : 0 }); c.restore(); }
   }
   const huy = i => [bx + (i % N) * hc, by + (i >> 3) * hc];
-  const golgeli = (b, y) => { if (yavas) return; x.shadowColor = '#2a0f0070'; x.shadowBlur = b * dpr; x.shadowOffsetY = y * dpr; };
+  // q: hazır gölge görseli, y: gölgenin aşağı kayması (px)
+  function golgeCiz(p, X, Y, o, q, y) { const a = hc * o, k = a * q.width / Math.round(hc * dpr), e = (k - a) / 2; M.SEKIL[p][0].forEach(([dy, dx]) => x.drawImage(q, X + dx * a - e, Y + dy * a - e + y, k, k)); }
   function parcaCiz(p, X, Y, o, alfa = 1, alt = false) { const [h, , r] = M.SEKIL[p], a = hc * o; x.globalAlpha = alfa; h.forEach(([dy, dx], i) => x.drawImage(alt && !i ? sprite.a : sprite[r + '0'], X + dx * a, Y + dy * a, a, a)); x.globalAlpha = 1; }
   const boy = p => { const h = M.SEKIL[p][0]; return [1 + Math.max(...h.map(q => q[1])), 1 + Math.max(...h.map(q => q[0]))]; };
   const elOran = p => Math.min(.8, (G / 3 - 30) / (boy(p)[0] * hc), (H - guv - by - B - 56) / (boy(p)[1] * hc), 3 / boy(p)[1]); // tahtadan taşmaz
@@ -236,9 +260,9 @@
     x.restore();
     // El
     s.el.forEach((p, k) => { if (p == null || (sur && sur.k === k)) return; const ge = az ? 1 : yay((z - elT[k]) / 620), var_ = M.yerler(s, p).length; if (z < elT[k] || donen.some(q => q.k === k)) return; const o = elOran(p) * Math.max(.01, ge), [w, h] = boy(p), sal = az || !var_ ? 0 : Math.sin(z / 620 + k * 2.1) * 2.2;
-      x.save(); x.translate(elX(k), elY + 6 + sal); if (!az) x.rotate(Math.sin(z / 900 + k * 1.7) * (var_ ? .018 : 0)); x.globalAlpha = 1; if (var_) golgeli(3, 5); parcaCiz(p, -w * hc * o / 2, -h * hc * o / 2, o, var_ ? 1 : .38, s.alt === k); x.restore(); });
+      x.save(); x.translate(elX(k), elY + 6 + sal); if (!az) x.rotate(Math.sin(z / 900 + k * 1.7) * (var_ ? .018 : 0)); x.globalAlpha = 1; if (var_) golgeCiz(p, -w * hc * o / 2, -h * hc * o / 2, o, sprite.golY, 5); parcaCiz(p, -w * hc * o / 2, -h * hc * o / 2, o, var_ ? 1 : .38, s.alt === k); x.restore(); });
     for (const q of donen) { const u = Math.min(1, (z - q.t) / 260), e = 1 - Math.pow(1 - u, 3), o0 = elOran(q.p), o = 1 + (o0 - 1) * e, [w, h] = boy(q.p), X1 = elX(q.k) - w * hc * o0 / 2, Y1 = elY + 6 - h * hc * o0 / 2; parcaCiz(q.p, q.X + (X1 - q.X) * e, q.Y + (Y1 - q.Y) * e, o, 1, q.alt); }
-    if (at) { const [w, h] = boy(at.p), q = az ? 1 : Math.min(1, (z - sur.t) / 140), o = elOran(at.p) + (1.04 - elOran(at.p)) * (1 - (1 - q) * (1 - q)); x.save(); x.translate(at.X + w * hc / 2, at.Y + h * hc / 2); if (!az) x.rotate(sur.egim); golgeli(10, 16); parcaCiz(at.p, -w * hc * o / 2, -h * hc * o / 2, o, 1, s.alt === sur.k); x.restore(); }
+    if (at) { const [w, h] = boy(at.p), q = az ? 1 : Math.min(1, (z - sur.t) / 140), o = elOran(at.p) + (1.04 - elOran(at.p)) * (1 - (1 - q) * (1 - q)); x.save(); x.translate(at.X + w * hc / 2, at.Y + h * hc / 2); if (!az) x.rotate(sur.egim); golgeCiz(at.p, -w * hc * o / 2, -h * hc * o / 2, o, sprite.golS, 16); parcaCiz(at.p, -w * hc * o / 2, -h * hc * o / 2, o, 1, s.alt === sur.k); x.restore(); }
     else if (ogrYer().length && !kilit) { // el işareti
       const [ek, er, ec] = ogrYer()[0];
       const q = az ? .6 : (z / 1500) % 1, e = Math.min(1, q * 1.4), u = e * e * (3 - 2 * e), X = elX(ek), hx = bx + (ec + 1.5) * hc, hy = by + (er + 1) * hc, px = X + (hx - X) * u, py = elY + 8 + (hy - elY - 8) * u;
@@ -334,7 +358,7 @@
     yasat(dt); buhar = buhar.filter(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.t += dt * q.h; return q.t < 1; });
     pop = pop.filter(q => z - q.t < 300); parilti = parilti.filter(q => z - q.t < 520); halka = halka.filter(q => z - q.t < 420); donen = donen.filter(q => z - q.t < 260);
     gosP += (s.puan - gosP) * Math.min(1, dt * 7); if (s.puan - gosP < 1) gosP = s.puan;
-    const hd = s.gun ? s.puan / s.hedef : s.puan / Math.max(1000, K.rekor); dolum += (hd - dolum) * Math.min(1, dt * 4);
+    const hd = s.sinir ? M.meydanPuan(s) / (s.mo.rakip?.p || 1000) : s.gun ? s.puan / s.hedef : s.puan / Math.max(1000, K.rekor); dolum += (hd - dolum) * Math.min(1, dt * 4);
     parca = parca.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.g * dt; p.o -= dt * p.s; return p.o > 0; });
     ucan = ucan.filter(u => { u.t += dt * 1.7; if (u.t < 1) { if (u.t > 0 && !yavas && Math.random() < dt * 22) { const q = u.t, e = q * q * (3 - 2 * q); yildizlar(u.x + (u.X - u.x) * e, u.y + (u.Y - u.y) * e - Math.sin(q * Math.PI) * 50); } return true; } arZh += 26; sac(u.X, u.Y, 2, ['#ffe27a', '#fff'], 70); return false; }); yazi = yazi.filter(y => (y.t += dt * .8) < 1);
     yaz(); ciz(z);
@@ -347,10 +371,10 @@
   // ---- Yazılar ----
   let yz = '';
   function yaz() {
-    const m = s.gun ? `${bin(gosP)} / ${bin(s.hedef)}` : `${bin(gosP)}  ·  ${L().rekor} ${bin(Math.max(K.rekor, s.puan))}`;
+    const mp = s.sinir && M.meydanPuan({ puan: gosP }), m = s.sinir ? s.mo.rakip ? `${mp} / ${s.mo.rakip.p}` : L().puan(mp) : s.gun ? `${bin(gosP)} / ${bin(s.hedef)}` : `${bin(gosP)}  ·  ${L().rekor} ${bin(Math.max(K.rekor, s.puan))}`;
     if (m !== yz) $('puan').textContent = yz = m;
   }
-  function baslik() { $('gun').textContent = s.gun > 0 ? L().gun(s.gun) : s.gun ? L().gt : L().sonsuz; $('seri').textContent = s.gun > 0 && K.seri > 1 ? L().seri(K.seri) : ''; sonSip = ''; sipYaz(); onde = 1; yarisYaz(); document.documentElement.lang = K.dil; $('menuB').setAttribute('aria-label', L().menu); $('gun').classList.toggle('k', s.gun < 0); $('dik').textContent = L().dik; yz = ''; yaz(); rozetYaz(); }
+  function baslik() { $('gun').textContent = s.sinir ? L().mo.hamle(s.sinir - s.hamle) : s.gun > 0 ? L().gun(s.gun) : s.gun ? L().gt : L().sonsuz; $('seri').textContent = s.gun > 0 && K.seri > 1 ? L().seri(K.seri) : ''; sonSip = ''; sipYaz(); onde = 1; yarisYaz(); document.documentElement.lang = K.dil; $('menuB').setAttribute('aria-label', L().menu); $('gun').classList.toggle('k', s.gun === -1); $('dik').textContent = L().dik; yz = ''; yaz(); rozetYaz(); }
   let sonSip = '';
   function sipYaz() {
     const e = $('sip'), q = s.sip; e.hidden = !q; if (!q) return; const S = $('sipS'), son = q.sabir != null && q.sabir <= 3; S.hidden = q.sabir == null; S.firstChild.style.width = musSabir() * 100 + '%'; e.classList.toggle('son', son);
@@ -366,7 +390,7 @@
     a.textContent = T.sen; b.textContent = T.komsu; e.children[1].style.setProperty('--o', ben * 100 + '%'); e.children[3].style.setProperty('--o', y.oran * 100 + '%');
     e.setAttribute('aria-label', T.sen + ' %' + Math.round(ben * 100) + ', ' + T.komsu + ' %' + Math.round(y.oran * 100));
     const simdiOnde = y.oran < .25 ? 1 : y.oran > ben + .1 ? 0 : ben > y.oran + .03 ? 1 : onde;
-    if (duyur && simdiOnde !== onde && !M.bitti(s)) { ipucu(simdiOnde ? T.gectin : T.gecti, 2400, !simdiOnde); ipKilit = simdi() + 2400; }
+    if (duyur && simdiOnde !== onde && !M.bitti(s)) { ipucu(simdiOnde ? T.gectin : T.gecti, 2400, !simdiOnde, simdiOnde ? EMO.kol : EMO.uyari); ipKilit = simdi() + 2400; }
     onde = simdiOnde;
   }
   let ipKilit = 0;
@@ -375,7 +399,13 @@
     if (K.sipO2 || !s.sip || kilit || $('perde').classList.contains('a')) return; if ($('ipucu').classList.contains('a')) { setTimeout(sipAnlat, 600); return; }
     K.sipO2 = 1; ipucu(s.sip.sabir == null ? L().sipN(s.sip.kalan) : L().sabir(s.sip.kalan, s.sip.sabir), 4200); kaydet(); const e = $('sip'); e.classList.remove('t'); void e.offsetWidth; e.classList.add('t');
   }
-  function ipucu(m, ms = 2200, uy) { clearTimeout(ipT); const e = $('ipucu'); e.textContent = m; e.classList.toggle('uy', !!uy); e.classList.remove('a'); void e.offsetWidth; e.classList.add('a'); if (ms) ipT = setTimeout(() => e.classList.remove('a'), ms); }
+  // Sistem emojisi iPhone ve Android'de başka görünür: oyunun içindeki simgeler çizimdir (paylaşılan yazıda emoji kalır, onu alan uygulama çizer)
+  const EMO = Object.fromEntries(Object.entries({
+    uyari: '<path d="M12 2.500L22.500 21h-21z" fill="#ffc83d" stroke="#7a4a00" stroke-width="1.600" stroke-linejoin="round"/><path d="M12 9v5.500M12 17.800h.01" stroke="#4a1d16" stroke-width="2.400" stroke-linecap="round"/>',
+    kol: '<path d="M4 20.500c-1.500-5-1-11 2.200-15.500.8-1.600 2.200-2.500 3.900-2.300l2 .4c1.100.3 1.500 1.300 1 2.200-.5 1-1.500 1.400-2.700 1.300l-.9 4.700c2-2 5.200-2.700 8-1.600 3.400 1.300 4.800 4.600 3.700 7.600-1 2.800-4 4.400-7.700 4.500-3.500.1-6.500-.3-9.500-1.300z" fill="#ffc48a" stroke="#4a1d16" stroke-width="1.600" stroke-linejoin="round"/><path d="M9.500 11.300c-.8 1-1.100 2-1 3.200M13 14.500c1.500-1.300 3.700-1.500 5.300-.5" fill="none" stroke="#4a1d16" stroke-width="1.500" stroke-linecap="round"/>',
+    bayrak: '<path d="M4 2.500v19.500" stroke="#7a4a1c" stroke-width="2.200" stroke-linecap="round"/><path d="M5 3.500h16v11H5z" fill="#fff" stroke="#4a1d16" stroke-width="1.200"/><path d="M5 3.500h4v3.700H5zM13 3.500h4v3.700h-4zM9 7.200h4v3.600H9zM17 7.200h4v3.600h-4zM5 10.800h4v3.700H5zM13 10.800h4v3.700h-4z" fill="#33201a"/>',
+  }).map(([k, v]) => [k, `<svg class="sim" viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
+  function ipucu(m, ms = 2200, uy, sim = '') { clearTimeout(ipT); const e = $('ipucu'); e.textContent = m; e.insertAdjacentHTML('afterbegin', sim); e.classList.toggle('uy', !!uy); e.classList.remove('a'); void e.offsetWidth; e.classList.add('a'); if (ms) ipT = setTimeout(() => e.classList.remove('a'), ms); }
   const ipKapat = () => { clearTimeout(ipT); $('ipucu').classList.remove('a'); };
   function ogret() {
     if (K.ogren || s.gun !== 1 || simdi() < ipKilit) return; const hz = Object.values(s.pis).some(t => t >= PISME);
@@ -404,7 +434,7 @@
     if (!at || !at.ok) { if (at) donen.push({ k, p: at.p, X: at.X, Y: at.Y, alt: s.alt === k, t: simdi() }); if (at && at.Y < by + B - hc) cal('olmaz'); kipir(); return; }
     if (ogrYer().length && !ogrYer().some(([, r, c]) => at.p === 3 && r === at.r && c === at.c)) { donen.push({ k, p: at.p, X: at.X, Y: at.Y, t: simdi() }); cal('olmaz'); kipir(); return; }
     onceki = JSON.stringify(s); const once = s.alt, olay = M.koy(s, k, at.r, at.c);
-    if (!az) inis = { h: new Set(M.SEKIL[at.p][0].map(([y, q]) => (at.r + y) * N + at.c + q)), x: at.X - bx - at.c * hc, y: at.Y - by - at.r * hc, t: simdi() }; if (s.alt != null && once == null && (K.altO = (K.altO || 0) + 1) < 4) ipucu(L().altin);
+    if (!az) inis = { h: new Set(M.SEKIL[at.p][0].map(([y, q]) => (at.r + y) * N + at.c + q)), x: at.X - bx - at.c * hc, y: at.Y - by - at.r * hc, t: simdi() }; if (s.alt != null && once == null && (K.altO = (K.altO || 0) + 1) < 4) ipucu(L().altin.replace('100', moP(100)));
     M.SEKIL[at.p][0].forEach(([y, q]) => tb[(at.r + y) * N + at.c + q] = simdi());
     { const [w, h] = boy(at.p), X = bx + (at.c + w / 2) * hc, Y = by + (at.r + h / 2) * hc; halka.push({ x: X, y: Y, b: w * hc * .62, c: h * hc * .62, r: '#fff6e0', t: simdi() }); sac(X, Y + h * hc * .4, 9, ['#fffaf0', '#f6e3bf'], 90, 120); }
     if (!isle(olay)) cal('koy');
@@ -416,9 +446,9 @@
     const olay = M.al(s, ad[0]), o = olay[0], cx = W / 2, cy = arY + arH * .45, uz = q => Math.hypot(q % N - i % N, (q >> 3) - (i >> 3));
     if (!az) o.h.forEach((q, k) => pop.push({ i: q, r: o.renk[k], t: simdi() + uz(q) * 38, d: (Math.random() - .5) * 3 })); sevinc = simdi() + 900 + o.kat * 250; if (o.kat > 1) { flas = .25 + o.kat * .12; if (!az) { vur = Math.min(1, .3 + o.kat * .15); huzme.push({ x: bx + (i % N + .5) * hc, y: by + ((i >> 3) + .5) * hc, t: simdi() }); } } halka.push({ x: bx + (i % N + .5) * hc, y: by + ((i >> 3) + .5) * hc, b: hc * 2, c: hc * 2, r: '#ffe27a', t: simdi() });
     o.h.forEach((q, k) => { const [X, Y] = huy(q), r = o.renk[k]; sac(X + hc / 2, Y + hc / 2, 3, ['#ffd75e', '#fff3d9', '#e88b1a'], 130); if (r !== KOMUR && k % Math.ceil(o.h.length / 16) === 0) ucan.push({ x: X + hc / 2, y: Y + hc / 2, X: cx + (Math.random() - .5) * 160, Y: cy, t: az ? .95 : -uz(q) * .065 - .12, r, d: (Math.random() - .5) * 8 }); });
-    onceki = null; if (olay.some(q => q.tur === 'siparis')) { musGit(true); musGel(); sac(musX(), arY + arH * .6, 16, ['#ff6b8a', '#ffd75e', '#fff'], 150); } say('sat', o.kat); K.ist.zin = Math.max(K.ist.zin || 0, o.kat); say('alt', o.altin); say('sip', olay.filter(q => q.tur === 'siparis').length); say('temiz', olay.filter(q => q.tur === 'temiz').length); rozBak();
-    const [mx, my] = huy(o.h[o.h.length >> 1]); yazi.push({ m: '+' + bin(o.puan), x: Math.min(W - 70, Math.max(70, mx)), y: my, t: 0, b: 30 + o.kat * 5, r: '#ffd75e' });
-    olay.filter(q => q.tur === 'siparis' || q.tur === 'temiz').forEach((q, k) => setTimeout(() => { const Y = by + B * .28; yazi.push({ m: q.tur === 'temiz' ? L().temiz : L().sip(q.puan), x: W / 2, y: Y, t: 0, b: 27, r: '#8ff0c8' }); sac(W / 2, Y, 26, ['#8ff0c8', '#ffd75e', '#fff'], 260); cal('hazir'); kipir(900); }, 350 + k * 500));
+    onceki = null; if (olay.some(q => q.tur === 'siparis')) { musGit(true); musGel(); sac(musX(), arY + arH * .6, 16, ['#ff6b8a', '#ffd75e', '#fff'], 150); } say('sat', o.kat); if (!s.sinir) K.ist.zin = Math.max(K.ist.zin || 0, o.kat); say('alt', o.altin); say('sip', olay.filter(q => q.tur === 'siparis').length); say('temiz', olay.filter(q => q.tur === 'temiz').length); rozBak();
+    const [mx, my] = huy(o.h[o.h.length >> 1]); yazi.push({ m: '+' + bin(moP(o.puan)), x: Math.min(W - 70, Math.max(70, mx)), y: my, t: 0, b: 30 + o.kat * 5, r: '#ffd75e' });
+    olay.filter(q => q.tur === 'siparis' || q.tur === 'temiz').forEach((q, k) => setTimeout(() => { const Y = by + B * .28; yazi.push({ m: q.tur === 'temiz' ? L().temiz.replace('500', moP(500)) : L().sip(moP(q.puan)), x: W / 2, y: Y, t: 0, b: 27, r: '#8ff0c8' }); sac(W / 2, Y, 26, ['#8ff0c8', '#ffd75e', '#fff'], 260); cal('hazir'); kipir(900); }, 350 + k * 500));
     const ov = o.kat >= 3 || o.ates >= 5 ? 2 : o.kat === 2 ? 1 : o.ates >= 3 ? 0 : -1; if (ov >= 0) yazi.push({ m: L().ov[ov], x: W / 2, y: by + B * .8, t: 0, b: 30 + ov * 7, r: '#ffd75e' });
     sipYaz(); if (!az) { const e = $('puan'); e.classList.remove('v'); void e.offsetWidth; e.classList.add('v'); } if (o.kat > 1) { yazi.push({ m: '×' + o.kat, x: W / 2, y: by + B / 2, t: 0, b: 70 + o.kat * 8, r: '#fff' }); sars = 3 + o.kat * 2; }
     if (o.kat > 1) dur(Math.min(130, 30 + o.kat * 30)); if (o.kat >= 3) konfeti(W / 2, by + B * .6, 14 + o.kat * 8); if (o.ates >= 3) for (let q = 0; q < o.ates * 3; q++) parca.push({ x: bx + B * Math.random(), y: by + B, vx: (Math.random() - .5) * 40, vy: -90 - Math.random() * 120, g: -30, o: 1, s: .9, b: 1.5 + Math.random() * 2.5, r: q % 2 ? '#ffb347' : '#ffe27a' });
@@ -429,13 +459,14 @@
   // ---- Geri al: tepsi başına bir kez, yalnız son koyulan hamur ----
   let onceki = null, sikti = false;
   const geriVar = () => (s.geri ?? 1) > 0, geriStok = () => K.env.geri > 0; // tepsinin kendi hakkı biterse dükkândan alınan ek geri alma kullanılır
-  function geriYaz() { const e = $('geriB'), v = geriVar() || geriStok(); e.disabled = !onceki || !v || kilit; e.classList.toggle('bos', !v); e.setAttribute('aria-label', v ? L().geri : L().geriY); e.dataset.n = geriVar() ? s.geri > 1 ? s.geri : '' : geriStok() ? '+' + K.env.geri : ''; }
+  function geriYaz() { const e = $('geriB'), v = geriVar() || geriStok(); e.hidden = !!s.sinir; /* meydanda geri alma yok */ e.disabled = !onceki || !v || kilit; e.classList.toggle('bos', !v); e.setAttribute('aria-label', v ? L().geri : L().geriY); e.dataset.n = geriVar() ? s.geri > 1 ? s.geri : '' : geriStok() ? '+' + K.env.geri : ''; }
   function geriAl() { if (!onceki || kilit || sur || !geriVar() && !M.kullan(K, s, 'geri')) return; const od = s.odenen; s = JSON.parse(onceki); if (od) s.odenen = od; s.hedef = s.hedef ?? Infinity; s.geri = Math.max(0, (s.geri ?? 1) - 1); onceki = null; tb = []; elT = [0, 0, 0]; ipKilit = 0; sikti = false; sipYaz(); ipucu(L().geriN); cal('koy'); geriYaz(); musGel(true); kaydet(); kipir(600); }
   // ---- Rozetler: [sayaç, hedef, görsel] ----
   const ROZ = [['sat', 10, '11'], ['sat', 100, '21'], ['sat', 500, '41'], ['zin', 3, '31'], ['zin', 5, '51'], ['yanmaz', 1, '10'], ['yanmaz', 10, '40'], ['sip', 10, '20'], ['sip', 50, '50'], ['alt', 10, 'a'], ['gt', 5, '30'], ['temiz', 1, '11']];
-  const say = (k, n = 1) => K.ist[k] = (K.ist[k] || 0) + n;
-  function rozBak(sessiz) { const y = ROZ.map((_, i) => i).filter(i => !K.roz[i] && (K.ist[ROZ[i][0]] || 0) >= ROZ[i][1]).map(i => { K.roz[i] = 1; return L().rozet[i]; }); if (y.length && !sessiz) setTimeout(() => { if (!kilit) ipucu(L().yeniRoz(y.join(', ')), 2600); }, 700); return y; }
+  const say = (k, n = 1) => { if (!s.sinir) K.ist[k] = (K.ist[k] || 0) + n; }; // meydan okuma rozet ve görev saymaz
+  function rozBak(sessiz) { if (s.sinir) return []; const y = ROZ.map((_, i) => i).filter(i => !K.roz[i] && (K.ist[ROZ[i][0]] || 0) >= ROZ[i][1]).map(i => { K.roz[i] = 1; return L().rozet[i]; }); if (y.length && !sessiz) setTimeout(() => { if (!kilit) ipucu(L().yeniRoz(y.join(', ')), 2600); }, 700); return y; }
   function sonrasi() {
+    if (s.sinir) return moSonrasi();
     ogret(); kipir(700); const b = M.bitti(s), sk = !b && !s.el.some(p => p != null && M.yerler(s, p).length);
     if (sk) ipucu(L().sikis, 0, 1); else if (sikti && simdi() > ipKilit) ipKapat(); sikti = sk; geriYaz(); yarisYaz(!sk);
     let ek = 0; if (b === 'kazandi' && !s.art && !(s.gun > 0 && s.gun < K.gun)) { // büyük an: kısa duraklama, konfeti; fırında kalan sıralar tek tek paraya döner
@@ -450,8 +481,8 @@
   }
   const bugun = (d = 0) => { const t = new Date(); t.setDate(t.getDate() + d); return String(t.getFullYear() * 10000 + (t.getMonth() + 1) * 100 + t.getDate()); };
   // Her modun yarım kalan tepsisi ayrı saklanır: g sıradaki gün, r eski bir gün, t günün tepsisi, s sonsuz
-  const mod = g => g < 0 ? 't' : !g ? 's' : g < K.gun ? 'r' : 'g';
-  function sakla() { if (s && !M.bitti(s)) K.o[mod(s.gun)] = s; }
+  const mod = g => g === M.MEYDAN.GUN ? 'm' : g < 0 ? 't' : !g ? 's' : g < K.gun ? 'r' : 'g';
+  function sakla() { if (s && !s.sinir && !M.bitti(s)) K.o[mod(s.gun)] = s; }
   function gec(gun) { sakla(); const q = K.o[mod(gun)]; if (q && (gun < 0 ? q.tarih === bugun() : q.gun === gun) && !M.bitti(q)) basla(gun, q); else basla(gun); }
   function basla(gun, kayitli) { if (s && !s.gun) K.rekor = Math.max(K.rekor, s.puan); s = kayitli || M.yeni(gun, gun < 0 ? +bugun() : tohum()); delete K.o[mod(gun)]; if (gun < 0 && !kayitli) s.tarih = bugun(); const sk = gun > 1 && !kayitli ? M.seriBasla(s, K.seri) : 0, dk = sk || kayitli || gun < 1 ? 0 : M.destek(s, kayip(gun)); K.sonsuz = !gun; kilit = false; onceki = null; sikti = false; ipKilit = 0; gosP = kayitli ? s.puan : 0; dolum = 0; elT = [0, 1, 2].map(k => simdi() + 250 + k * 110); donen = []; pop = []; buhar = []; if (!az) { arX = -W; arHedef = 0; } if (sprite.boya !== takili('araba') + takili('simit') || tema !== temaBul(gun)) { tema = temaBul(gun); boyutla(); } isi.fill(0); inis = null; yanik = []; huzme = []; vur = sevinc = 0; musGel(true); tb = []; parca = []; ucan = []; yazi = []; perdeKapat(); baslik(); ipKapat(); ogret(); geriYaz(); if (!kayitli && gun !== 1) { const Y = by + B * .42; yazi.push({ m: gun > 0 ? L().gun(gun) : gun ? L().gt : L().sonsuz, x: W / 2, y: Y, t: -.35, bas: -.3, b: gun < 0 ? 40 : 58, r: s.zor ? '#ff8a6b' : '#ffd75e' }); if (gun) yazi.push({ m: L().hedef + ' ' + bin(s.hedef), x: W / 2, y: Y + 46, t: -.42, bas: -.3, b: 26, r: '#fff' }); if (sk || dk) { yazi.push({ m: sk ? L().seriK[sk] : L().destek, x: W / 2, y: Y + 84, t: -.5, bas: -.3, b: Math.min(21, W / 20), r: '#8ff0c8' }); for (let q = 0; q < 8; q++) yildizlar(elX(0) + (Math.random() - .5) * 70, elY + (Math.random() - .5) * 60); } }
     if (gun && s.alma < 4 && !K.hizli) { K.hizli = 1; ipucu(L().hizli, 3500); } else if (s.zor) ipucu(L().zor); kaydet(); kipir(600); }
@@ -466,7 +497,7 @@
     const yeniS = SUS.findIndex(v => once < v && K.yil >= v), sira = SUS.findIndex(v => K.yil < v), i = yeniS >= 0 ? yeniS : sira, bas = sira > 0 ? SUS[sira - 1] : 0, gtVar = !gunluk && K.gt !== bugun() && K.gun > 3;
     const sus = i < 0 ? '' : yeniS >= 0 ? `<div class="sus"><canvas id="susC" width="330" height="330"></canvas><p><b>${T.yeniSus}</b><br>${T.sus[i]}</p></div>` : `<div class="sus k"><canvas id="susC" width="330" height="330"></canvas><div><span>${T.sonSus}: ${T.sus[i]}</span><div class="cub"><i style="width:${Math.round(100 * (K.yil - bas) / (SUS[i] - bas))}%"></i></div></div></div>`; if (!s.kutlandi) { s.kutlandi = 1; cal('kazan'); } baslik(); kaydet();
     const kon = az ? '' : `<div class="kon">${Array.from({ length: 42 }, (_, i) => `<i style="left:${Math.random() * 100}%;background:${['#ffc83d', '#d3263a', '#fff3d9', '#37b98a', '#3a9fe0', '#ee6b9f'][i % 6]};animation-delay:${Math.random() * 1.6}s;animation-duration:${2.2 + Math.random() * 1.8}s;--k:${Math.random() * 160 - 80}px"></i>`).join('')}</div>`;
-    perde(`${kon}<div class="yil isin">${[1, 2, 3].map(i => YIL(i <= y)).join('')}</div><h2>${T.kaz[Math.abs(s.gun) % 3]}</h2>${M.komsu_yarisi(s) ? `<p><b>🏁 ${M.komsu_yarisi(s).bitti ? T.yarK : T.yarW}</b></p>` : ''}<p class="pn"><span id="sayan">${T.puan(bin(s.puan))}</span> <span class="kasa" id="kasa" aria-label="${T.para(s.kz || 0)}">${PARA}<b>+${bin(s.kz || 0)}</b></span></p>${s.art?.para ? `<p class="kc">${T.artT(s.art.para)}</p>` : ''}${gunluk || K.seri < 2 ? '' : `<p class="ser"><b>${T.seri(K.seri)}</b>${[2, 4, 6].map(n => `<i class="${K.seri >= n ? 'on' : ''}"></i>`).join('')}<span>${T.seriK[M.seriKat(K.seri)]}</span></p>`}${gunluk ? `<p>${T.gtS(K.gs)}. ${T.yarin}</p>` : y < 3 ? `<p>${T.yil(s.zincir >= M.zincirHedef(s.gun), M.zincirHedef(s.gun))}</p>` : ''}${s.yeniRoz?.length ? `<p><b>${T.yeniRoz(s.yeniRoz.join(', '))}</b></p>` : ''}${sus}<div class="d"><button id="ileri" class="ana">${T.sonra(K.gun)}</button>${gtVar ? `<button id="gunl" class="yan">${T.gtO}</button>` : ''}<div class="iki"><button id="dkB" class="yan">${SIM.dkB}<span>${T.dk}</span></button><button id="pay" class="yan">${T.paylas}</button></div></div>`, { ileri: () => { puanBak(); bilSor(() => gec(K.gun)); }, pay: () => paylas(kazandi), dkB: () => dukkan(kazandi), ...(gtVar ? { gunl: () => gec(-1) } : {}) });
+    perde(`${kon}<div class="yil isin">${[1, 2, 3].map(i => YIL(i <= y)).join('')}</div><h2>${T.kaz[Math.abs(s.gun) % 3]}</h2>${M.komsu_yarisi(s) ? `<p><b>${EMO.bayrak}${M.komsu_yarisi(s).bitti ? T.yarK : T.yarW}</b></p>` : ''}<p class="pn"><span id="sayan">${T.puan(bin(s.puan))}</span> <span class="kasa" id="kasa" aria-label="${T.para(s.kz || 0)}">${PARA}<b>+${bin(s.kz || 0)}</b></span></p>${s.art?.para ? `<p class="kc">${T.artT(s.art.para)}</p>` : ''}${gunluk || K.seri < 2 ? '' : `<p class="ser"><b>${T.seri(K.seri)}</b>${[2, 4, 6].map(n => `<i class="${K.seri >= n ? 'on' : ''}"></i>`).join('')}<span>${T.seriK[M.seriKat(K.seri)]}</span></p>`}${gunluk ? `<p>${T.gtS(K.gs)}. ${T.yarin}</p>` : y < 3 ? `<p>${T.yil(s.zincir >= M.zincirHedef(s.gun), M.zincirHedef(s.gun))}</p>` : ''}${s.yeniRoz?.length ? `<p><b>${T.yeniRoz(s.yeniRoz.join(', '))}</b></p>` : ''}${sus}<div class="d"><button id="ileri" class="ana">${T.sonra(K.gun)}</button>${gtVar ? `<button id="gunl" class="yan">${T.gtO}</button>` : ''}<div class="iki"><button id="dkB" class="yan">${SIM.dkB}<span>${T.dk}</span></button><button id="pay" class="yan">${T.paylas}</button></div></div>`, { ileri: () => { puanBak(); bilSor(() => gec(K.gun)); }, pay: () => paylas(kazandi), dkB: () => dukkan(kazandi), ...(gtVar ? { gunl: () => gec(-1) } : {}) });
     if (!az) { const t0 = simdi(), e = $('sayan'), n = s.puan, say_ = () => { if (!e.isConnected) return; const q = Math.min(1, (simdi() - t0) / 900); e.textContent = T.puan(bin(n * (1 - Math.pow(1 - q, 3)))); if (q < 1) requestAnimationFrame(say_); }; say_(); if (s.kz && !s.kzG) { s.kzG = 1; const k = $('kasa').lastChild; k.textContent = '+0'; setTimeout(() => { if (!k.isConnected) return; ucur($('perde').querySelector('.yil'), $('kasa'), Math.min(10, 3 + (s.kz >> 4))); sayac(k, 0, s.kz, 800, n => '+' + bin(n)); tetik($('kasa'), 't'); }, 950); } }
     if (i >= 0) susCiz($('susC').getContext('2d'), i, 165, 312, 290);
     for (let i = 0; i < 6; i++) sac(W * (.1 + i * .16), arY + arH, 14, ['#ffc83d', '#d3263a', '#fff', '#4fc79a'], 260); kipir(1500);
@@ -530,6 +561,8 @@
   }
   // Menü simgeleri: 24'lük kare, koyu çizgi + sıcak dolgu
   const SIM = Object.fromEntries(Object.entries({
+    moB: '<path d="M5.500 5.500l13 13M18.500 5.500l-13 13" stroke-width="6.500"/><path d="M5.500 5.500l13 13" stroke="#e2384a" stroke-width="3.200"/><path d="M18.500 5.500l-13 13" stroke="#ffc83d" stroke-width="3.200"/><path d="M3 3l1.500 1.500M21 3l-1.500 1.500M3 21l1.500-1.500M21 21l-1.500-1.500" stroke-width="2.600"/>',
+    moT: '<circle cx="12" cy="12" r="9.500" fill="#e2384a"/><circle cx="12" cy="12" r="6" fill="#fff"/><circle cx="12" cy="12" r="2.500" fill="#e2384a"/>',
     gnl: '<rect x="3" y="5" width="18" height="16" rx="3" fill="#fff"/><path d="M3 10V8a3 3 0 013-3h12a3 3 0 013 3v2z" fill="#e2384a"/><path d="M8 3v4M16 3v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
     rozB: '<path d="M8 13l-2 8 6-3 6 3-2-8z" fill="#e2384a"/><circle cx="12" cy="9" r="6.5" fill="#ffc83d"/><path d="M12 6l1 2 2.2.3-1.6 1.6.4 2.1-2-1-2 1 .4-2.1-1.6-1.6L11 8z" fill="#fff" stroke="none"/>',
     gtB: '<rect x="2.5" y="7" width="19" height="12" rx="3.5" fill="#b9c4cf"/><circle cx="8.5" cy="13" r="3" fill="#e8a042"/><circle cx="15.5" cy="13" r="3" fill="#e8a042"/>',
@@ -547,15 +580,70 @@
     tasiB: '<rect x="6.500" y="2.500" width="11" height="19" rx="2.500" fill="#86cdf8"/><path d="M9.500 12h5M12.500 9.500l2.500 2.500-2.500 2.500"/>',
   }).map(([k, v]) => [k, `<svg viewBox="0 0 24 24" aria-hidden="true">${v}</svg>`]));
   function menu() {
-    const T = L();
+    if (s.sinir) return moMola(); const T = L();
     const B = (id, m, k = '') => `<button id="${id}" class="yan" ${k}>${SIM[id] || ''}<span>${m}</span></button>`, gtBit = K.gt === bugun(), guc = KUL.filter(id => K.env[id] > 0), gb = M.gorevBak(K, bugun()).filter(q => q.v >= q.n && !q.al).length, fv = K.fg !== bugun() && K.para >= M.fiyat(M.firsat(bugun(), K), bugun(), K);
-    perde(`<h2>${T.menu}</h2><div class="d"><button id="devam" class="ana">${T.devam}</button></div>${guc.length ? `<div class="gucler">${guc.map(id => `<button class="yan" data-kul="${id}" ${gucOlur(id) ? '' : 'disabled'}><canvas width="88" height="88"></canvas><span>${T.urun[id][0]}<small>×${K.env[id]}</small><span class="gz">, ${T.kullan}</span></span></button>`).join('')}</div>` : ''}<div class="uclu">${B('dkB', T.dk + `<small>${bin(K.para)}</small>`, fv ? 'data-n="%"' : '')}${B('gvB', T.gorev, `data-n="${gb || ''}"`)}${B('ylB', T.yol, `data-n="${M.yolBekleyen(K) || ''}"`)}</div><div class="ayar">${B('gnl', T.gunler)}${B('rozB', `${T.roz} ${Object.keys(K.roz).length}/${ROZ.length}`)}${s.gun < 0 ? B('gunA', T.gunA) : B('gtB', gtBit ? T.gtB : T.gt, gtBit ? 'disabled' : '')}${s.gun ? B('mod', T.sonsuzA) : B('gunA', T.gunA)}${B('bas', T.bastan)}${B('nas', T.nasil)}${B('sesB', `${T.ses}: ${K.ses ? T.ac : T.kap}`)}${B('vibB', `${T.vib}: ${K.vib ? T.ac : T.kap}`)}</div><div class="ayar">${uyg() ? B('bilB', `${T.bil}: ${K.bil === 1 ? T.ac : T.kap}${bilRed ? `<small>${T.bilY}</small>` : ''}`, `aria-pressed="${K.bil === 1}"`) : ''}${B('dilB', T.dil)}${olcum ? B('olB', `${T.olc}: ${olcum.acik ? T.ac : T.kap}`, `aria-pressed="${olcum.acik}"`) : ''}${M.kapali('tasi') ? '' : B('tasiB', T.tasi)}</div><p class="giz"><a href="https://begimb.github.io/simit-firini/gizlilik.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Gizlilik' : 'Privacy'}</a> · <a href="https://begimb.github.io/simit-firini/destek.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Destek' : 'Support'}</a></p>`, {
-      devam: perdeKapat, dkB: () => dukkan(), gvB: gorevEkr, ylB: yolEkr, gnl: gunler, rozB: rozetler, ...(s.gun < 0 ? {} : { gtB: () => gec(-1) }), ...(s.gun ? { mod: () => gec(0) } : {}), ...(s.gun > 0 ? {} : { gunA: () => gec(K.gun) }), bas: emin, nas: nasil,
+    perde(`<h2>${T.menu}</h2><div class="d"><button id="devam" class="ana">${T.devam}</button>${moVar() || moAg.var() ? B('moB', T.mo.ad) : ''}</div>${guc.length ? `<div class="gucler">${guc.map(id => `<button class="yan" data-kul="${id}" ${gucOlur(id) ? '' : 'disabled'}><canvas width="88" height="88"></canvas><span>${T.urun[id][0]}<small>×${K.env[id]}</small><span class="gz">, ${T.kullan}</span></span></button>`).join('')}</div>` : ''}<div class="uclu">${B('dkB', T.dk + `<small>${bin(K.para)}</small>`, fv ? 'data-n="%"' : '')}${B('gvB', T.gorev, `data-n="${gb || ''}"`)}${B('ylB', T.yol, `data-n="${M.yolBekleyen(K) || ''}"`)}</div><div class="ayar">${B('gnl', T.gunler)}${B('rozB', `${T.roz} ${Object.keys(K.roz).length}/${ROZ.length}`)}${s.gun < 0 ? B('gunA', T.gunA) : B('gtB', gtBit ? T.gtB : T.gt, gtBit ? 'disabled' : '')}${s.gun ? B('mod', T.sonsuzA) : B('gunA', T.gunA)}${B('bas', T.bastan)}${B('nas', T.nasil)}${B('sesB', `${T.ses}: ${K.ses ? T.ac : T.kap}`)}${B('vibB', `${T.vib}: ${K.vib ? T.ac : T.kap}`)}</div><div class="ayar">${uyg() ? B('bilB', `${T.bil}: ${K.bil === 1 ? T.ac : T.kap}${bilRed ? `<small>${T.bilY}</small>` : ''}`, `aria-pressed="${K.bil === 1}"`) : ''}${B('dilB', T.dil)}${olcum ? B('olB', `${T.olc}: ${olcum.acik ? T.ac : T.kap}`, `aria-pressed="${olcum.acik}"`) : ''}${M.kapali('tasi') ? '' : B('tasiB', T.tasi)}</div><p class="giz"><a href="https://begimb.github.io/simit-firini/gizlilik.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Gizlilik' : 'Privacy'}</a> · <a href="https://begimb.github.io/simit-firini/destek.html${K.dil === 'tr' ? '#tr' : '#en'}" target="_blank" rel="noopener">${K.dil === 'tr' ? 'Destek' : 'Support'}</a></p>`, {
+      devam: perdeKapat, ...(moVar() || moAg.var() ? { moB: () => moEkr() } : {}), dkB: () => dukkan(), gvB: gorevEkr, ylB: yolEkr, gnl: gunler, rozB: rozetler, ...(s.gun < 0 ? {} : { gtB: () => gec(-1) }), ...(s.gun ? { mod: () => gec(0) } : {}), ...(s.gun > 0 ? {} : { gunA: () => gec(K.gun) }), bas: emin, nas: nasil,
       sesB: () => { K.ses = !K.ses; kaydet(); cal('tut'); menu(); }, vibB: () => { K.vib = !K.vib; kaydet(); cal('koy'); menu(); }, dilB: () => { K.dil = K.dil === 'tr' ? 'en' : 'tr'; baslik(); kaydet(); menu(); ogret(); },
       ...(olcum ? { olB: () => { olcum.cevir(); cal('tut'); menu(); } } : {}), ...(M.kapali('tasi') ? {} : { tasiB: () => tasi() }),
       ...(uyg() ? { bilB: () => { const ac = () => { cal('tut'); if ($('bilB')) menu(); }; if (K.bil === 1) { K.bil = 0; bilRed = false; kaydet(); bildir(); ac(); } else bilIzin().then(ac); } } : {})
     }, perdeKapat);
     $('perde').querySelectorAll('[data-kul]').forEach(b => { Cizim.esya(b.firstChild.getContext('2d'), b.dataset.kul, 88); b.onclick = () => gucKullan(b.dataset.kul); });
+  }
+  // ---- Meydan Okuma: tek başına (ortalama oyuncu ve sıralamayla kıyas) ya da rakibe karşı (ikisi aynı tepsiyi oynar) ----
+  // Kurallar Motor.MEYDAN ve www/meydan.js. Ana ilerlemeye dokunmaz: gün, seri, yıldız, görev, rozet, rekor, ölçüm sayacı değişmez; geri alma, güç ve usta yok. Yarım kalan ana tepsi K.o'da bekler.
+  // Yarım meydan tepsisi s ile saklanır: tek başına tur açılışta kaldığı yerden sürer; başlamış rakipli maç açılışta kaybedilmiş sayılır (bir kez) ve sonuç kartı çıkar. s.mo.r: sonuç { p: puan ya da null (bırakıldı), son, odul }
+  const Y = window.Meydan, MD = M.MEYDAN, moAg = Y.ag('simit', olcumKur.ortam() && !M.kapali('meydan')), moVar = () => K.gun > 5 && !M.kapali('meydan'), moP = n => s.sinir ? Math.round(n * MD.PAY) : n;
+  const esc = m => String(m).replace(/[&<>"']/g, k => `&#${k.charCodeAt(0)};`), moEn = (pr, ms) => Promise.race([pr, new Promise(r => setTimeout(r, ms, null))]);
+  const MO_AD = ['Elif', 'Mert', 'Zeynep', 'Emre', 'Defne', 'Kerem', 'Aslı', 'Burak', 'Ece', 'Onur', 'Selin', 'Tolga', 'Derya', 'Cem', 'Nazlı', 'Ufuk'].map((a, i) => a + ' ' + 'KATSBYDM'[i % 8] + '.'); // bilgisayar rakip: uydurma adlar
+  let moCevap = null;
+  function moEkr(not = '') {
+    const T = L().mo, k = Y.temiz(K.mo), tek = k.tek?.gun === Y.gunNo(new Date()) && k.tek; if (!K.moAd) { K.moAd = 'Fırıncı ' + (10 + Math.floor(Math.random() * 990)); kaydet(); } // sunucuya giden ad: kişisel değil, bir kez üretilir
+    perde(`<h2>${T.ad}</h2>${!moVar() ? '' : `<p>${T.acik(MD.HAMLE)}</p><button id="moT" class="yan mosec">${SIM.moT}<b>${T.tek}</b><small>${tek ? T.tekE(tek.p) : `${T.tekN} · <nobr>+${Y.MO.TEK} ${PARA}</nobr>`}</small></button><button id="moR" class="yan mosec">${SIM.moB}<b>${T.rak}</b><small>${T.rakN(k.g, k.m)}</small></button>`}<p class="monot" role="status">${not || T.giz}</p>${moAg.var() ? `<button id="moS" class="mosil">${T.sil}</button>` : ''}<div class="d"><button id="tam" class="ana">${T.kapa}</button></div>`, {
+      /* uzaktan kapatılınca yalnız puan silme kalır */ ...(moVar() ? { moT: () => moBasla('tek', Y.gunNo(new Date())), moR: moAra } : {}), tam: menu, ...(moAg.var() ? { moS: async () => { $('moS').disabled = true; const v = await moAg.sil(); if ($('moS')) moEkr(v ? T.silT : T.silK); } } : {})
+    }, menu);
+  }
+  // Rakip arama: önce sunucudan günü yakın gerçek bir oyuncu; yoksa ya da ağ yoksa bilgisayar rakip, öyle yazılır
+  async function moAra() {
+    if (M.kapali('meydan')) return moEkr();
+    const T = L().mo, k = Y.temiz(K.mo), bg = Y.gunNo(new Date()); perde(`<div class="moara">${SIM.moB}</div><h2>${T.ara}</h2><p id="moA" role="status">${T.adim[0]}</p><div class="d"><button id="vaz" class="yan">${L().vazgec}</button></div>`, { vaz: () => moEkr() }, () => moEkr());
+    const e = $('moA'); [1, 2].forEach(i => setTimeout(() => { e.textContent = T.adim[i]; }, i * 600));
+    let [r] = await Promise.all([moEn(moAg.rakip(K.gun, [bg, ...k.oyn]), 4000), new Promise(c => setTimeout(c, 1800))]); if (!e.isConnected) return; // vazgeçildi
+    r = Y.rakipSuz(r, bg); if (!r) { r = Y.bot(k.bot + bg % 100000 * 7, K.gun, MO_AD, MD.MODEL); k.bot++; K.mo = k; kaydet(); }
+    perde(`<h2>${T.hazir}</h2><div class="motag">${r.bot ? T.bot : T.ger}</div><div class="movs"><div><b>${esc(K.moAd)}</b><small>${L().sen} · ${L().gun(K.gun)}</small></div><i>VS</i><div><b>${esc(r.n)}</b><small>${L().gun(r.lv)}</small></div></div><div class="mosat"><span>${T.gec}</span><b>${r.p}</b></div><p class="monot">${T.kosul}</p><div class="d"><button id="moG" class="ana">${T.basla}</button><button id="vaz" class="yan">${L().vazgec}</button></div>`, { moG: () => moBasla('rakip', r.b, r), vaz: () => moEkr() }, () => moEkr());
+  }
+  function moBasla(tur, b, rakip) {
+    const don = s.sinir ? s.mo.don : s.gun, T = L().mo, Y0 = by + B * .42; K.mo = Y.basla(K.mo, b); sakla(); basla(MD.GUN, Object.assign(M.meydanYeni(b), { mo: { tur, b, rakip, don } })); moCevap = null;
+    yazi.push({ m: T.ad, x: W / 2, y: Y0, t: -.35, bas: -.3, b: Math.min(40, W / 10), r: '#ffd75e' }, { m: rakip ? T.gecP(rakip.p) : T.hamle(MD.HAMLE), x: W / 2, y: Y0 + 46, t: -.42, bas: -.3, b: 26, r: '#fff' });
+  }
+  const moCik = () => gec(s.mo.don);
+  function moMola() {
+    const T = L(), tek = s.mo.tur === 'tek', B = (id, m) => `<button id="${id}" class="yan">${SIM[id] || ''}<span>${m}</span></button>`;
+    perde(`<h2>${T.menu}</h2><div class="d"><button id="devam" class="ana">${T.devam}</button></div><div class="ayar">${tek ? B('bas', T.bastan) : ''}${B('nas', T.nasil)}${B('sesB', `${T.ses}: ${K.ses ? T.ac : T.kap}`)}${B('vibB', `${T.vib}: ${K.vib ? T.ac : T.kap}`)}</div><div class="d" style="margin-top:10px"><button id="moC" class="yan">${T.mo.birak}</button></div>`, {
+      devam: perdeKapat, ...(tek ? { bas: () => moBasla('tek', s.mo.b) } : {}), nas: nasil, sesB: () => { K.ses = !K.ses; kaydet(); cal('tut'); menu(); }, vibB: () => { K.vib = !K.vib; kaydet(); cal('koy'); menu(); },
+      moC: () => { if (tek || !s.hamle) return moCik(); perde(`<h2>${T.mo.birS}</h2><p>${T.mo.birN}</p><div class="d"><button id="vaz" class="ana">${T.vazgec}</button><button id="evet" class="yan">${T.mo.birE}</button></div>`, { vaz: menu, evet: () => { kilit = true; moBitir(null); moSonuc(); } }, menu); }
+    }, perdeKapat);
+  }
+  function moSonrasi() {
+    kipir(700); $('gun').textContent = L().mo.hamle(s.sinir - s.hamle); const id = M.meydanTopla(s), b = M.bitti(s), sk = id == null && !b && !s.el.some(p => p != null && M.yerler(s, p).length);
+    if (sk) ipucu(L().sikis, 0, 1); else if (sikti && simdi() > ipKilit) ipKapat(); sikti = sk; geriYaz();
+    if (id != null) { kilit = true; setTimeout(() => al(M.huc(id)[3]), az ? 200 : 650); } // hamleler bitti: fırındaki sıralar pişip tek tek toplanır
+    else if (b) { kilit = true; moBitir(M.meydanPuan(s)); ipucu(L().mo.bitti, 0); setTimeout(moSonuc, 1100); }
+    kaydet();
+  }
+  function moBitir(p) { // p null: yarıda bırakıldı
+    const m = s.mo, son = m.rakip ? Y.sonuc(p, m.rakip.p) : null, r = Y.isle(K.mo, { tur: m.tur, gun: m.rakip ? Y.gunNo(new Date()) : m.b, b: m.b, p, sonuc: son }); // tek başına tahta kendi gününe yazılır: gece yarısını geçen oyun yarının ödülünü yemez
+    K.mo = r.kayit; K.para += r.odul; m.r = { p, son, odul: r.odul }; kaydet(); if (p != null) moCevap = moAg.yaz(m.b, p, K.gun, K.moAd);
+  }
+  async function moSonuc() {
+    const T = L().mo, m = s.mo, r = m.r, od = r.odul ? `<div class="mosat"><span>${m.rakip ? T.odul : T.gunO}</span><span class="kasa">${PARA}<b>+${r.odul}</b></span></div>` : '';
+    if (m.rakip) {
+      const R = m.rakip, kz = r.son === 'kazandi', kart = (b, k, p) => `<div class="${k ? 'kzn' : ''}"><b>${esc(b)}</b><em>${p ?? '–'}</em></div>`; ipKapat(); cal(kz ? 'kazan' : 'kaybet'); if (kz) konfeti(W / 2, H * .3, 60, 420);
+      return perde(`<h2>${kz ? T.kaz : r.son === 'berabere' ? T.ber : esc(T.kay(R.n))}</h2><div class="movs">${kart(L().sen, kz, r.p)}<i>VS</i>${kart(R.n, r.son === 'kaybetti', R.p)}</div>${r.p == null ? `<p class="monot">${T.yarim}</p>` : ''}${od || (kz ? `<p class="monot">${T.odulY}</p>` : '')}<div class="d"><button id="tam" class="ana">${L().tamam}</button><button id="moR" class="yan">${T.yeni}</button></div>`, { tam: moCik, moR: () => { moCik(); moAra(); } }, moCik);
+    }
+    const p = Math.max(r.p, K.mo?.tek?.gun === m.b ? K.mo.tek.p : 0), k = Y.kiyas(p, await moEn(moCevap || moAg.yaz(m.b, p, K.gun, K.moAd), 4000), MD.MODEL), yer = v => Math.max(2, Math.min(98, (v - 200) / 8)); if (s.mo !== m) return; // çubuk 200-1000 puan
+    ipKapat(); cal(k.ustte ? 'kazan' : 'hazir'); if (k.ustte) konfeti(W / 2, H * .3, 60, 420);
+    perde(`<h2>${T.son}</h2><div class="mopuan">${r.p}</div><div>${T.puan}${p > r.p ? ' · ' + T.enIyi(p) : ''}</div><div class="mobar" aria-hidden="true"><i style="left:${yer(k.ort)}%" data-ad="${T.ort} ${k.ort}"></i><i class="ben" style="left:${yer(p)}%" data-ad="${L().sen} ${p}"></i></div><div class="mosat"><span>${k.tahmini ? T.ortT : T.ortO}</span><b>${k.ort}</b></div><div class="mosat"><span>${k.tahmini ? T.siraT : T.sira}</span><b>${k.tahmini ? '' : `${bin(k.sira)} / ${bin(k.say)} · `}${T.ilk(k.yuzde)}</b></div>${od}<p class="monot">${k.tahmini ? T.tah(k.say) : T.say(bin(k.say))}</p><div class="iki d"><button id="moT" class="yan">${T.tekrar}</button><button id="tam" class="ana">${L().tamam}</button></div>`, { tam: moCik, moT: () => moBasla('tek', m.b) }, moCik);
   }
   // ---- İlerlemeyi taşı: kayıt metin koduna döner, yeni telefonda yapıştırılır (Motor.kayitKod / kayitCoz). Sunucu yok; kod panoya ya da ekrana yazılır ----
   const tasiAlan = (deger, salt) => `<textarea id="tsA" rows="4" aria-label="${L().tasiE}" autocapitalize="off" autocomplete="off" spellcheck="false" ${salt ? 'readonly' : ''}>${deger}</textarea>`; // deger yalnız kayitKod çıktısıdır: [A-Za-z0-9._-]
@@ -567,9 +655,9 @@
       tam: menu
     }, menu);
   }
-  // İçe alınan kayıt bu telefonun kaydının yerine geçer; bildirim izni ve ölçüm durumu telefona aittir, kalır. Yarım tepsi taşınmaz: gün baştan başlar.
+  // İçe alınan kayıt bu telefonun kaydının yerine geçer; bildirim izni, ölçüm durumu ve meydan okuma kaydı telefona aittir, kalır. Yarım tepsi taşınmaz: gün baştan başlar.
   function tasiYukle(k) {
-    tasinan = JSON.stringify({ ...k, ol: K.ol, bil: K.bil, bilS: K.bilS, bilT: K.bilT, son: Date.now() }); try { localStorage.setItem(KEY, tasinan); } catch (e) {}
+    tasinan = JSON.stringify({ ...k, ol: K.ol, mo: K.mo, moAd: K.moAd, bil: K.bil, bilS: K.bilS, bilT: K.bilT, son: Date.now() }); try { localStorage.setItem(KEY, tasinan); } catch (e) {}
     (yerel('Preferences', 'set', { key: KEY, value: tasinan }) || Promise.resolve()).catch(() => {}).then(() => location.reload());
   }
   // ---- Dükkân: oyun içi parayla güç, görünüm, paket. Gerçek para yok ----
@@ -585,8 +673,8 @@
       e.animate([{ transform: `translate(${x0}px,${y0}px) scale(.5)`, opacity: 0 }, { opacity: 1, offset: .15 }, { transform: `translate(${(x0 + x1) / 2 + (R() - .5) * 90}px,${Math.min(y0, y1) - 30 - R() * 50}px) scale(1.2)`, offset: .5 }, { transform: `translate(${x1}px,${y1}px) scale(.7)`, opacity: 1 }], { duration: 520, delay: i * 55, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'backwards' }).onfinish = () => { e.remove(); if (i % 2 === 0) cal('para'); }; }
   }
   // Menü düğmesindeki sayı: alınmayı bekleyen görev ve yol ödülü
-  function rozetYaz() { $('menuB').dataset.n = M.gorevBak(K, bugun()).filter(q => q.v >= q.n && !q.al).length + M.yolBekleyen(K) || ''; }
-  function gSay(k, n = 1) { if (M.gorevSay(K, bugun(), k, n).length) { rozetYaz(); setTimeout(() => { if (!kilit) ipucu(L().gorevT, 2600); }, 1100); } }
+  function rozetYaz() { $('menuB').dataset.n = s.sinir ? '' : M.gorevBak(K, bugun()).filter(q => q.v >= q.n && !q.al).length + M.yolBekleyen(K) || ''; }
+  function gSay(k, n = 1) { if (!s.sinir && M.gorevSay(K, bugun(), k, n).length) { rozetYaz(); setTimeout(() => { if (!kilit) ipucu(L().gorevT, 2600); }, 1100); } }
   const gucOlur = id => !kilit && !!M.guc(JSON.parse(JSON.stringify(s)), id);
   function gucKullan(id) {
     const o = M.kullan(K, s, id); if (!o) { cal('olmaz'); return false; } perdeKapat(); onceki = null;
@@ -658,25 +746,28 @@
   $('perde').addEventListener('click', e => { if (e.target === $('perde') && kapat) { const k = kapat; $('perde').classList.remove('cam'); k(); } });
   addEventListener('keydown', e => { if (e.key === 'Escape' && kapat) { $('perde').classList.remove('cam'); kapat(); } });
   // Android geri tuşu: açık pencereyi kapatır, yoksa menüyü açar, menüdeyken uygulamayı arkaya alır
-  if (window.Capacitor?.isNativePlatform?.()) window.Capacitor.addListener?.('App', 'backButton', () => { if ($('devam')) yerel('App', 'minimizeApp', {})?.catch(() => {}); else if (kapat) { $('perde').classList.remove('cam'); kapat(); } else if (!kilit && !$('perde').classList.contains('a')) menu(); else yerel('App', 'minimizeApp', {})?.catch(() => {}); });
+  // Capacitor sayfa açılırken dinleyicileri bir kez siler: yüklendikten sonra kaydolunur (Püskül ve Dolmuş gibi)
+  const dinle = (ad, f) => { const k = () => setTimeout(() => window.Capacitor.addListener?.('App', ad, f), 600); document.readyState === 'complete' ? k() : addEventListener('load', k, { once: true }); };
+  if (window.Capacitor?.isNativePlatform?.()) dinle('backButton', () => { if ($('devam')) yerel('App', 'minimizeApp', {})?.catch(() => {}); else if (kapat) { $('perde').classList.remove('cam'); kapat(); } else if (!kilit && !$('perde').classList.contains('a')) menu(); else yerel('App', 'minimizeApp', {})?.catch(() => {}); });
   $('menuB').onclick = () => { if (!kilit) menu(); };
   const yenile = () => { sur = null; boyutla(); kipir(); };
   addEventListener('resize', yenile);
   // iPhone güvenli alanı sayfa açıldıktan sonra bildirir, pencere boyu değişmediği için resize gelmez
   const ga = new ResizeObserver(() => { if ($('cen').offsetHeight !== cen || $('alt').offsetHeight !== guv) yenile(); }); ga.observe($('cen')); ga.observe($('alt'));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { son = simdi(); kipir(); } bildir(); });
-  if (window.Capacitor?.isNativePlatform?.()) window.Capacitor.addListener?.('App', 'pause', bildir); // arka plana geçerken: hatırlatmalar bu ana göre kurulur
+  if (window.Capacitor?.isNativePlatform?.()) dinle('pause', bildir); // arka plana geçerken: hatırlatmalar bu ana göre kurulur
   const simit = () => { const a = 128, c = tuval(a, a); urun(c.getContext('2d'), 1, a, 1); return c; };
   // ---- Açılış: doğrudan oyun, ara ekran yok ----
-  if (!s) s = M.yeni(K.sonsuz ? 0 : K.gun, tohum());
+  if (!s) { const uy = g => { const q = K.o[mod(g)]; return q && q.gun === g && !M.bitti(q) && (g >= 0 || q.tarih === bugun()); }, g = uy(moDon) ? moDon : K.sonsuz ? 0 : K.gun, q = K.o[mod(g)]; if (uy(g)) { s = q; delete K.o[mod(g)]; K.sonsuz = !g; } else s = M.yeni(g, tohum()); } // meydan tepsisi atıldıysa yarım kalan ana tepsiye dönülür
   gosP = s.puan; elT = [0, 1, 2].map(k => simdi() + 350 + k * 120); if (!az) arX = -innerWidth; tema = temaBul(s.gun); boyutla(); musGel(true); baslik(); ogret(); geriYaz(); kipir(800); document.fonts?.ready.then(() => kipir());
   bildir();
+  if (!uyg() && K.gun > 1 && !/Firefox/.test(navigator.userAgent)) navigator.storage?.persist?.().catch(() => {}); // web: tarayıcı yer açarken kaydı silmesin (uygulamada yedek var); Firefox izin penceresi açar, orada istenmez
   // Geri dönüş ödülü: uzun aradan sonra ilk açılışta (ya da öne gelişte) bir kez
-  function donusBak() { if ($('perde').classList.contains('a')) return; /* başka kart açıkken ödül sessizce verilmez: sonraki açılışa kalır */ const d = M.donus(K, Date.now()); kaydet(); if (!d) return; const T = L(); cal('tut'); perde(`<h2>${T.dnB}</h2><p class="pn"><span class="kasa">${PARA}<b>+${bin(d.para)}</b></span></p>${d.seri ? `<p>${T.dnS(d.seri)}</p>` : ''}<div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: () => { cal('tut'); perdeKapat(); } }); }
+  function donusBak() { if (kilit || $('perde').classList.contains('a')) return; /* başka kart açıkken ödül sessizce verilmez: sonraki açılışa kalır */ const d = M.donus(K, Date.now()); kaydet(); if (!d) return; const T = L(); cal('tut'); perde(`<h2>${T.dnB}</h2><p class="pn"><span class="kasa">${PARA}<b>+${bin(d.para)}</b></span></p>${d.seri ? `<p>${T.dnS(d.seri)}</p>` : ''}<div class="d"><button id="tm" class="ana">${T.tamam}</button></div>`, { tm: () => { cal('tut'); perdeKapat(); } }); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { M.oynaGun(K, Date.now()); donusBak(); } });
   ayarTazele(); document.addEventListener('visibilitychange', () => { if (!document.hidden) ayarTazele(); });
   if (olcum) { olcum.ac(); document.addEventListener('visibilitychange', () => document.hidden ? olcum.kapan() : olcum.ac()); }
-  { const b = M.bitti(s); if (b) { kilit = true; b === 'kazandi' ? kazandi() : kaybetti(); } }
+  if (s.sinir) { if (s.mo.rakip && !s.mo.r && s.hamle && s.hamle < s.sinir && !M.bitti(s)) moBitir(null); /* maç ortasında kapatmak bırakmaktır; hamleler bittiyse yalnız toplama sürer */ if (s.mo.r) { kilit = true; moSonuc(); } else moSonrasi(); } else { const b = M.bitti(s); if (b) { kilit = true; b === 'kazandi' ? kazandi() : kaybetti(); } }
   M.oynaGun(K, Date.now()); donusBak(); // oynanan takvim günü: açılışta ve öne gelişte sayılır, donusBak kaydeder
-  window.__sf = { get s() { return s; }, get K() { return K; }, yer: () => ({ bx, by, hc, elY, elX: [0, 1, 2].map(elX), boy: s.el.map(p => p == null ? null : boy(p)) }), get dondur() { return dondur; }, basla, gec, ogrYer, dukkan, gorevEkr, yolEkr, menu, kazandi, kaybetti, payYazi, tasi };
+  window.__sf = { get s() { return s; }, get K() { return K; }, yer: () => ({ bx, by, hc, elY, elX: [0, 1, 2].map(elX), boy: s.el.map(p => p == null ? null : boy(p)) }), get dondur() { return dondur; }, basla, gec, ogrYer, dukkan, gorevEkr, yolEkr, menu, kazandi, kaybetti, payYazi, tasi, moEkr };
 }

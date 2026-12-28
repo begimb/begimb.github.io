@@ -104,7 +104,7 @@
     while (!s.el.some(p => p != null && yerler(s, p).length) && Object.keys(s.pis).length && !Object.values(s.pis).some(t => t >= PISME)) { olay.push({ tur: 'bekle' }); ilerlet(s, olay); }
   }
   function koy(s, k, r, c) {
-    const p = s.el[k]; if (p == null || !sigar(s, p, r, c)) return null;
+    const p = s.el[k]; if (p == null || s.hamle >= s.sinir || !sigar(s, p, r, c)) return null; // sinir yalnız meydan okumada var
     const olay = [], [h, , renk] = SEKIL[p];
     h.forEach(([y, x]) => s.t[(r + y) * N + c + x] = renk);
     if (s.alt === k) { s.t[(r + h[0][0]) * N + c + h[0][1]] = ALTIN; s.alt = null; }
@@ -138,7 +138,7 @@
   }
   // 4. günden beri komşu fırınla yarış (Püskül'deki gibi): komşu her hamlede 90 puanlık yol alır. Yalnız yarıştır; günün kazanılıp kaybedilmesini değiştirmez.
   const komsu_yarisi = s => { if (!(s.gun > 3)) return null; const P = Math.round(s.hedef / 90); return { oran: Math.min(1, s.hamle / P), bitti: s.hamle >= P }; };
-  const bitti = s => s.puan >= s.hedef ? 'kazandi' : !Object.keys(s.pis).length && !s.el.some(p => p != null && yerler(s, p).length) ? 'kaybetti' : null;
+  const bitti = s => s.sinir ? !Object.keys(s.pis).length && (s.hamle >= s.sinir || !s.el.some(p => p != null && yerler(s, p).length)) ? 'meydan' : null : s.puan >= s.hedef ? 'kazandi' : !Object.keys(s.pis).length && !s.el.some(p => p != null && yerler(s, p).length) ? 'kaybetti' : null;
   // 1 yıldız: gün bitti. +1: hiç yakmadın. +1: büyük zincir (ilk günler 3, sonra 4 sıra birden).
   const zincirHedef = g => g > 0 && g < 4 ? 3 : 4, yildiz = s => 1 + !s.yanan + (s.zincir >= zincirHedef(s.gun));
   // Günde bir kez: kömürler ve en dolu 3 satır temizlenir, yeni parçalar gelir.
@@ -220,6 +220,17 @@
   }
   // Eski kayıt (v2): sıra 2 hamlede pişip bir hamle az beklerdi. Toplam süre aynı kaldığı için sayaçlar geçerli, yalnız bekleme payı uzar.
   function guncelle(s) { if (s && s.v === 2) { s.v = 3; s.alma++; } return s && s.v === 3 ? s : null; }
+  // ---- Meydan Okuma: herkes aynı tepside HAMLE hamle oynar, en çok puanı toplayan önde. Ortak kurallar (kıyas, rakip, ödül): www/meydan.js ----
+  // Hedef ve yıldız yok. Tepsi dolarsa oyun erken biter, puan kalır. Son hamleden sonra fırındaki sıralar pişer ve kendiliğinden toplanır. AYAR sabittir: uzaktan ayar ve oyuncunun günü etkilemez.
+  // Puan 200-1000: 200 + fırın puanı x PAY. MODEL (gerçek oyuncu azken gösterilen tahmin, bilgisayar rakibin puanı) `node scripts/bot.js 300 meydan` ölçümünden:
+  // dalgın bot (%25 rastgele hamle, sipariş kovalamaz) ortalama 550, sapma 108; gerçek oyuncu biraz altında sayıldı. Sabırlı bot 582, kusursuz 617, zincir planlayan güçlü bot ~750 (tavana %5'i değer).
+  const MEYDAN = { GUN: -2, HAMLE: 30, PAY: .16, KAY: 40000000, MODEL: { ort: 530, ss: 100 }, AYAR: { hedef: Infinity, komur: 4, zor: false, alma: 3, siparis: true, altin: true, yardim: .35, buyuk: 0, komurAdet: 3, sabirK: 2.2 } };
+  const meydanYeni = b => Object.assign(yeni(MEYDAN.GUN, b + MEYDAN.KAY, MEYDAN.AYAR), { sinir: MEYDAN.HAMLE, usta: 0, geri: 0 });
+  const meydanPuan = s => Math.min(1000, 200 + Math.round(s.puan * MEYDAN.PAY));
+  // Hamleler bittiyse toplanacak sıradaki sıra, kalmadıysa ya da hamle varsa null
+  function meydanTopla(s) { if (!(s.hamle >= s.sinir)) return null; s.el = [null, null, null]; for (const id in s.pis) s.pis[id] = PISME; const id = Object.keys(s.pis)[0]; return id == null ? null : +id; }
+  // Kayıttan gelen yarım meydan tepsisi: s.mo { tur: 'tek' | 'rakip', b: tahta no, don: dönülecek gün, rakip }
+  const meydanGecerli = s => { const m = s.mo; return s.gun === MEYDAN.GUN && s.sinir === MEYDAN.HAMLE && !!m && Number.isInteger(m.b) && Number.isInteger(m.don) && (m.tur === 'tek' || m.tur === 'rakip' && !!m.rakip && Number.isInteger(m.rakip.p)); };
   // ---- Bildirimle geri çağırma: sunucu yok, yalnız telefonda zamanlanan hatırlatma. m.bil: 1 açık, 0 kapalı, yoksa henüz sorulmadı ----
   // Yarın 19:00 görev hatırlatması; günün tepsisi serisi (m.gs) 2+ ve bugün oynandıysa (m.gt) onun yerine 20:30 seri hatırlatması; 3. gün 19:00 tek "özledik". Günde en çok bir, 22:00-09:00 arası hiç.
   const BILDIRIM = { gorev: [19, 0], seri: [20, 30], ozledik: [19, 0] }, tarihNo = ms => { const d = new Date(ms); return String(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()); };
@@ -249,7 +260,7 @@
   // ---- Uzaktan ayar: sitedeki ayar.json sürüm çıkarmadan zorluğu, fiyatı, ödülü, puan isteme eşiğini değiştirir ve bir özelliği acilen kapatır ----
   // Dosya güvensiz girdidir: yalnız bilinen alanlar, yalnız sınır içindeki tam sayılar alınır; sınır dışı ya da bozuk değer yok sayılır (koddaki değer kalır).
   // zorluk.hedef: hedef puan yüzdesi; komur: başlangıç kömürüne ek; yardim: sıra tamamlayan hamur olasılığına ek (yüzde puan). gorev: görev ödülü yüzdesi. seri: seri ödülü eşikleri.
-  const AYAR_V = 1, AYAR_KAPALI = ['puan', 'donus', 'firsat', 'bildirim', 'olcum', 'hata', 'tasi'];
+  const AYAR_V = 1, AYAR_KAPALI = ['puan', 'donus', 'firsat', 'bildirim', 'olcum', 'hata', 'tasi', 'meydan'];
   const AYAR_SINIR = { zorluk: { hedef: [60, 130], komur: [-4, 2], yardim: [-10, 30] }, donus: { gun: [2, 14], para: [0, 500], ara: [7, 60] }, puan: { yildiz: [2, 3], gun: [2, 30], takvim: [1, 14] } };
   const AYAR_HEDEF = { zorluk: Z, donus: DONUS, puan: PUAN }, sayi = (v, [a, b]) => Number.isSafeInteger(v) && v >= a && v <= b, kendi = (o, k) => !!o && typeof o === 'object' && !Array.isArray(o) && Object.prototype.hasOwnProperty.call(o, k);
   const AYAR_0 = { fiyat: Object.fromEntries(Object.entries(URUN).filter(q => q[1].f).map(([id, u]) => [id, u.f])), gorev: GOREV.map(q => q[2]), seri: [...SERI], ...Object.fromEntries(Object.entries(AYAR_HEDEF).map(([k, o]) => [k, { ...o }])) };
@@ -304,6 +315,6 @@
     const m = /^SF1\.([A-Za-z0-9_-]+)\.([0-9a-z]{1,7})$/.exec(kod.replace(/\s+/g, '')); if (!m || tasiOzet(m[1]) !== m[2]) return null;
     try { return kayitTemizle(JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return null; }
   }
-  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, BILDIRIM, bildirimPlan, bildirimSor, DONUS, donus, PUAN, oynaGun, puanSor, puanSoruldu, AYAR_V, AYAR_KAPALI, ayarDogrula, ayarla, kapali, kayitKod, kayitCoz, GORUNUM, gorunumVar };
+  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, MEYDAN, meydanYeni, meydanPuan, meydanTopla, meydanGecerli, BILDIRIM, bildirimPlan, bildirimSor, DONUS, donus, PUAN, oynaGun, puanSor, puanSoruldu, AYAR_V, AYAR_KAPALI, ayarDogrula, ayarla, kapali, kayitKod, kayitCoz, GORUNUM, gorunumVar };
   if (typeof module !== 'undefined') module.exports = api; else root.Motor = api;
 })(this);
