@@ -1,6 +1,6 @@
 # Simit Fırını
 
-> Atlas Stüdyo'nun blok bulmaca oyunu (Türkçe ve İngilizce). Hamurları 8x8 tepsiye diz; dolan satır ya da sütun 1 hamlede pişer, yanmadan almak gerekir. Tarayıcıda oynanır, bir kez açınca internetsiz de çalışır. Üyelik, reklam ve izleme yok.
+> Atlas Stüdyo'nun blok bulmaca oyunu (Türkçe ve İngilizce). Hamurları 8x8 tepsiye diz; dolan satır ya da sütun 1 hamlede pişer, yanmadan almak gerekir. Tarayıcıda oynanır, bir kez açınca internetsiz de çalışır. Üyelik yok; tarayıcıda reklam ve izleme de yok.
 
 ## Sayfalar
 

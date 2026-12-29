@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A bakery block puzzle game for phones, in Turkish and English. Drag dough pieces onto an 8x8 tray; a full row or column bakes in one move, then must be tapped out before it burns. Neighbouring rows taken together multiply the points. Bright illustrated bakery with a red simit cart that fills up. Has daily trays, orders, golden simits and shop decorations. Similar to Block Blast or other block-fitting puzzles.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#117a80">
-<link rel="stylesheet" href="fonts/baloo.css?v=8eaf8aaf97">
+<link rel="stylesheet" href="fonts/baloo.css?v=5693652621">
 <style>
 :root{color-scheme:light;/* --safe-area-inset-*: WebView 140'tan eski Android (MainActivity) */--ustB:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));--altB:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px));--kirmizi:#d3263a;--koyu:#4a1d16;--krem:#fff3d9;--sari:#ffc83d}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -140,6 +140,10 @@ html,body{line-height:22px}.kart h2{line-height:36px}.ana{line-height:26px}.u sm
 .mosat{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;margin-bottom:6px;border-radius:14px;background:#f7e4ba;font-size:16px;text-align:left}.mosat>b{white-space:nowrap}
 .kart .monot{font-size:14px;line-height:18px;margin:8px 0 12px;padding:0 8px}.kart .mosil{line-height:18px;min-height:44px;padding:0 10px;margin:-8px 0 4px;background:none;font-size:14px;text-decoration:underline}
 .mopuan{font-size:46px;font-weight:800;line-height:1;color:#b3172b}.mobar{position:relative;height:14px;margin:26px 16px 30px;border-radius:8px;background:linear-gradient(90deg,#f0cf90,#f2a71b 55%,#1d8560);box-shadow:inset 0 2px 3px #6b3a1050}.mobar i{position:absolute;top:-4px;width:6px;height:22px;margin-left:-3px;border-radius:3px;background:var(--koyu);box-shadow:0 0 0 1.5px #fff}.mobar .ben{background:var(--kirmizi)}.mobar i:after{content:attr(data-ad);position:absolute;left:50%;top:24px;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:13px;font-weight:800;line-height:1}.mobar .ben:after{top:-17px;color:#b3172b}
+/* Ödüllü video: düğme simgesi, geri al rozeti, video açılırken kart kilitli */
+#perde.bek .kart{pointer-events:none}#perde.bek #vaz{pointer-events:auto}.ana>svg{width:24px;height:24px;vertical-align:-5px;margin-right:7px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round}.ana>svg rect{fill:#ffffff30}
+.kart .hedN{margin:0;font-size:15px;line-height:18px;color:#7a4a1c}
+#geriB.vid{position:relative}#geriB.vid:after{content:"";position:absolute;right:-4px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#e2384a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M8 6v8l6-4z' fill='%23fff'/%3E%3C/svg%3E");box-shadow:0 0 0 2px #fff}
 </style><meta name="description" content="Hamurları tepsiye diz, dolan sıra pişsin, yakmadan al. Ücretsiz blok bulmaca; üyelik yok, tarayıcıda hemen oyna.">
 <link rel="canonical" href="https://begimb.github.io/simit-firini/">
 <link rel="alternate" hreflang="tr" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="en" href="https://begimb.github.io/simit-firini/"><link rel="alternate" hreflang="x-default" href="https://begimb.github.io/simit-firini/">
@@ -161,10 +165,12 @@ html,body{line-height:22px}.kart h2{line-height:36px}.ana{line-height:26px}.u sm
 <div id="yaris" hidden><b></b><i></i><b></b><i></i></div>
 <div id="ipucu" role="status"></div>
 <div id="perde" role="dialog" aria-modal="true"></div>
-<script src="olcum.js?v=8eaf8aaf97"></script>
-<script src="motor.js?v=8eaf8aaf97"></script>
-<script src="cizim.js?v=8eaf8aaf97"></script>
-<script src="meydan.js?v=8eaf8aaf97"></script>
-<script src="oyun.js?v=8eaf8aaf97"></script>
+<script src="olcum.js?v=5693652621"></script>
+<script src="motor.js?v=5693652621"></script>
+<script src="cizim.js?v=5693652621"></script>
+<script src="meydan.js?v=5693652621"></script>
+<script src="reklam-ayar.js?v=5693652621"></script>
+<script src="reklam.js?v=5693652621"></script>
+<script src="oyun.js?v=5693652621"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>
