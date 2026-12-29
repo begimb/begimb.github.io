@@ -4,6 +4,7 @@
 // Ateş: son alıştan en çok ATES hamle sonra yeniden alırsan büyür (en çok 5), her kademe +%10 puan.
 // Altın simit (7. gün): alınırsa +100, yanarsa gider. Boş tepsi: +500.
 // Sipariş (3. gün): istenen üründen yeterince alınca bonus. Müşteri sip.sabir hamle bekler; giderse ateş söner.
+// Ödüllü video (yalnız uygulamada, www/reklam.js): ustayı bir kez daha çağırır, yeni tepsiye hediye (+2 geri alma) verir, bir geri alma daha verir.
 // Dükkân: yalnız oyun içi para. Gün bitince, görevden, ödül yolundan ve artanlardan kazanılır; güç, görünüm ve pakete harcanır (dosyanın sonu).
 (function (root) {
   const N = 8, PISME = 1, ALMA = 4, ATES = 4, ALTIN = 8, KOMUR = 9, BUYUK = 24;
@@ -141,14 +142,19 @@
   const bitti = s => s.sinir ? !Object.keys(s.pis).length && (s.hamle >= s.sinir || !s.el.some(p => p != null && yerler(s, p).length)) ? 'meydan' : null : s.puan >= s.hedef ? 'kazandi' : !Object.keys(s.pis).length && !s.el.some(p => p != null && yerler(s, p).length) ? 'kaybetti' : null;
   // 1 yıldız: gün bitti. +1: hiç yakmadın. +1: büyük zincir (ilk günler 3, sonra 4 sıra birden).
   const zincirHedef = g => g > 0 && g < 4 ? 3 : 4, yildiz = s => 1 + !s.yanan + (s.zincir >= zincirHedef(s.gun));
-  // Günde bir kez: kömürler ve en dolu 3 satır temizlenir, yeni parçalar gelir.
-  function usta(s) {
-    if (!s.usta) return null; s.usta = 0;
+  // Tepside bir kez (dükkândan alınan usta hakkı tazeler): kömürler ve en dolu 3 satır temizlenir, yeni parçalar gelir.
+  // Hak bitince ödüllü videoyla (video = true) tepsi başına bir kez daha gelir; meydan okumada gelmez.
+  const ustaVideo = s => !s.sinir && !s.usta && s.ustaV !== 0;
+  function usta(s, video) {
+    if (video ? !ustaVideo(s) : !s.usta) return null; if (video) s.ustaV = 0; else s.usta = 0;
     const dolu = [...Array(N).keys()].sort((a, b) => huc(b).filter(i => s.t[i]).length - huc(a).filter(i => s.t[i]).length).slice(0, 3);
     const h = [...new Set([...dolu.flatMap(huc), ...s.t.keys()].filter((i, k) => s.t[i] && (k < 3 * N || s.t[i] === KOMUR)))];
     const alt = s.alt; h.forEach(i => s.t[i] = 0); s.pis = {}; dagit(s); if (alt != null) s.alt = alt; // eldeki altın hamur usta gelince kaybolmaz
     return h;
   }
+  // Video hediyesi (yeni tepside): HEDIYE_GERI kadar geri alma hakkı daha. Seri ödülünün üstüne eklenir, altın simide dokunmaz.
+  const HEDIYE_GERI = 2;
+  function hediye(s) { s.geri = (s.geri ?? 1) + HEDIYE_GERI; }
   // ---- Dükkân: yalnız oyun içi para (gerçek para yok). m: kayıt { para, env: güç stoğu, sahip: alınan görünümler, tak: takılı görünüm, fg: fırsatın alındığı gün } ----
   // k: guc (harcanır), araba / simit / sapka (bir kez alınır), paket (ic: içindeki güçler). f: fiyat. e: yeni | pop etiketi
   const URUN = {
@@ -315,6 +321,6 @@
     const m = /^SF1\.([A-Za-z0-9_-]+)\.([0-9a-z]{1,7})$/.exec(kod.replace(/\s+/g, '')); if (!m || tasiOzet(m[1]) !== m[2]) return null;
     try { return kayitTemizle(JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return null; }
   }
-  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, MEYDAN, meydanYeni, meydanPuan, meydanTopla, meydanGecerli, BILDIRIM, bildirimPlan, bildirimSor, DONUS, donus, PUAN, oynaGun, puanSor, puanSoruldu, AYAR_V, AYAR_KAPALI, ayarDogrula, ayarla, kapali, kayitKod, kayitCoz, GORUNUM, gorunumVar };
+  const api = { N, PISME, ALMA, ATES, ALTIN, KOMUR, BUYUK, SEKIL, huc, sigar, yerler, gunAyar, yeni, koy, al, grup, komsu_yarisi, bitti, yildiz, zincirHedef, sirayla, usta, ustaVideo, HEDIYE_GERI, hediye, durum, kalan, guncelle, URUN, kazanc, firsat, fiyat, satinAl, tak, guc, kullan, GOREV, gorevler, gorevBak, gorevSay, gorevAl, seriKat, seriBasla, destek, YOL, yolAl, yolBekleyen, artan, MEYDAN, meydanYeni, meydanPuan, meydanTopla, meydanGecerli, BILDIRIM, bildirimPlan, bildirimSor, DONUS, donus, PUAN, oynaGun, puanSor, puanSoruldu, AYAR_V, AYAR_KAPALI, ayarDogrula, ayarla, kapali, kayitKod, kayitCoz, GORUNUM, gorunumVar };
   if (typeof module !== 'undefined') module.exports = api; else root.Motor = api;
 })(this);
